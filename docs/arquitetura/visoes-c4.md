@@ -233,7 +233,7 @@ Cada fronteira entre repositórios tem um contrato escrito, que deve ser validad
 | Fronteira | Contrato | Valida hoje | Falta |
 |---|---|---|---|
 | frontend → backend | `contratos/openapi.json`, gerado dos modelos Pydantic do FastAPI | backend | gerar o cliente TypeScript desse arquivo e falhar o CI do frontend quando ele mudar |
-| backend → agents | `contratos/responder.v1.schema.json` (JSON Schema, rascunho) | só o backend | modelos Pydantic nos agents a partir do mesmo schema e teste de contrato nos dois CIs ([agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)) |
+| backend → agents | `contratos/responder.v1.schema.json` (JSON Schema, cópia nos dois repos) | backend e agents, com teste de contrato em cada um | conferir no CI que as duas cópias são iguais |
 | backend → leitor | `contratos/leitor.v1.schema.json` (planejado) | — | parte do plano do currículo (backend#3, agents#14) |
 | `dag_rais` → agents | tabelas parquet da RAIS | ninguém | schema validado antes do `dvc push` e no startup ([agents#64](https://github.com/ArtemisHubApp/artemishub_agents/issues/64)) |
 | `dag_rag` → agents | índice do ChromaDB + manifesto (modelo, revisão, hash) | agents | schema do manifesto, versionado com o índice |
@@ -248,7 +248,7 @@ Levantadas na revisão de arquitetura do ADR-012, lendo o código e os ADRs. **A
 | alta | Decisão | O ADR-001 diz que os agents não têm banco; o ADR-002 põe o checkpointer do RF-09 no Postgres | [docs#50](https://github.com/ArtemisHubApp/artemishub_docs/issues/50) |
 | alta | LGPD | Retenção, Langfuse que guarda os traces depois da exclusão, Gemini no tier gratuito, menores de idade | [docs#51](https://github.com/ArtemisHubApp/artemishub_docs/issues/51) |
 | alta | Desempenho | Timeout de 60 s e sem streaming, contra a meta de 10 s | [backend#27](https://github.com/ArtemisHubApp/artemishub_backend/issues/27) |
-| alta | Contratos | Os agents ainda não têm servidor HTTP; o contrato está em rascunho | [agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36) |
+| alta | Integração | Backend e agents ainda não foram testados de ponta a ponta | [backend#10](https://github.com/ArtemisHubApp/artemishub_backend/issues/10) |
 | alta | Entrega | Migrações, rollback e restauração ainda não fazem parte do deploy | [backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6) |
 | média | Contratos | Tabelas da RAIS publicadas sem schema | [agents#64](https://github.com/ArtemisHubApp/artemishub_agents/issues/64) |
 | média | Observabilidade | Sem id de correlação entre backend, agents e Langfuse | [backend#28](https://github.com/ArtemisHubApp/artemishub_backend/issues/28) |

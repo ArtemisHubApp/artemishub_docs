@@ -68,7 +68,7 @@ flowchart LR
 
     U --> FE
     FE --> SW
-    FE -- "HTTPS /api · cookie HttpOnly" --> GW
+    FE -- "HTTPS /api/v1 · cookie HttpOnly" --> GW
     GW -- "HTTP interno · OpenAPI" --> BE
     BE -- "SQL · TLS" --> PG
     BE -- "POST responder v1 · token de serviço" --> AG
@@ -83,8 +83,8 @@ flowchart LR
 
 | Container | Responsabilidade | Decisões |
 |---|---|---|
-| Frontend PWA | Cadastro com consentimento, login, conversas e Minha conta. Cliente tipado gerado do `openapi.json`. O service worker nunca guarda respostas de `/v1` | ADR-001, ADR-010, ADR-012 |
-| gateway | Entrega o build do frontend e repassa `/api`. Mantém a mesma origem que o cookie `SameSite=Strict` exige | ADR-001, ADR-012 |
+| Frontend PWA | Cadastro com consentimento, login, conversas e Minha conta. Cliente tipado gerado do `openapi.json`. O service worker nunca guarda respostas de `/api` | ADR-001, ADR-010, ADR-012 |
+| gateway | Entrega o build do frontend e repassa `/api`, tirando o prefixo. Mantém a mesma origem que o cookie `SameSite=Strict` exige | ADR-001, ADR-012 |
 | backend | Contas, sessão, conversas e chamada aos agents. Recebe o currículo, manda os bytes ao leitor, aplica a máscara obrigatória e guarda só o texto | ADR-001, ADR-010 |
 | agents | Orquestrador, Pesquisa, Análise e Validação. Índice do RAG e tabelas da RAIS somente leitura, dentro da imagem | ADR-002, ADR-011, ADR-012 |
 | leitor | Lê o currículo em PDF ou foto na CPU, com modelo aberto. Isolado, porque é quem abre arquivos de terceiros | [desenho do currículo](https://github.com/ArtemisHubApp/artemishub_backend/blob/claude/pensive-franklin-ggl64a/docs/superpowers/specs/2026-11-26-curriculo-design.md) |

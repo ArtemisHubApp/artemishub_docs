@@ -31,7 +31,7 @@ flowchart LR
     APP --> DOM
     ADA[adaptadores<br/>cliente HTTP] --> APP
     ADA --> DOM
-    ADA -- "/v1" --> API[API do backend]
+    ADA -- "/api/v1" --> API[API do backend]
 ```
 
 O lint reprova import na direção errada. Só o ponto de entrada (`main.tsx`) liga as camadas. Os tipos da API são gerados do OpenAPI do backend, e o CI falha se estiverem desatualizados em relação à cópia guardada no repositório.
@@ -44,13 +44,12 @@ Cores iguais às deste site, fontes DM Sans e DM Serif Display servidas pela pr�
 
 ## Próximos passos
 
-- Chamar a API pelo prefixo `/api` ([artemishub_frontend#12](https://github.com/ArtemisHubApp/artemishub_frontend/issues/12)).
 - Instalar como aplicativo, PWA ([artemishub_frontend#8](https://github.com/ArtemisHubApp/artemishub_frontend/issues/8)).
 
 ## Sessão e privacidade
 
 - A sessão fica num cookie `HttpOnly` gravado pela API: a página não lê nem guarda o token.
-- Frontend e API ficam no mesmo endereço, sem CORS. No desenvolvimento, o Vite repassa `/v1` para a API.
+- Frontend e API ficam no mesmo endereço, sem CORS. O app chama `/api/v1/...`; o proxy (o Vite no desenvolvimento, o gateway no deploy) tira o `/api` e repassa ao backend, que continua em `/v1`.
 - O cadastro pede só o primeiro nome ou apelido. Veja [Privacidade no backend](backend.md#privacidade).
 
 ## Como rodar

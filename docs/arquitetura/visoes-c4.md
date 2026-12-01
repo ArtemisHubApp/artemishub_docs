@@ -134,8 +134,8 @@ flowchart LR
 | `GET` · `POST` · `DELETE` | `/v1/conversas` | Lista de conversas | cookie (+ `Origin` na escrita) | paginação por cursor |
 | `GET` · `DELETE` | `/v1/conversas/{id}` | Conversa | cookie (+ `Origin` no `DELETE`) | só a dona vê (RNF-06) |
 | `POST` | `/v1/conversas/{id}/mensagens` | Conversa | cookie + `Origin` | chama os agents; até 60 s |
-| `POST` | `/v1/curriculo/leitura` | Meu currículo | cookie + `Origin` | na `staging`: devolve o texto para conferir, nada é gravado |
-| `PUT` · `GET` · `DELETE` | `/v1/curriculo` | Meu currículo | cookie (+ `Origin` na escrita) | na `staging`: guarda só o texto conferido e mascarado |
+| `POST` | `/v1/curriculo/leitura` | Meu currículo | cookie + `Origin` | pronta, não implantada: devolve o texto para conferir, nada é gravado |
+| `PUT` · `GET` · `DELETE` | `/v1/curriculo` | Meu currículo | cookie (+ `Origin` na escrita) | pronta, não implantada: guarda só o texto conferido e mascarado |
 
 Toda resposta de `/v1` sai com `Cache-Control: no-store`. O contrato completo está no [`openapi.json`](https://github.com/ArtemisHubApp/artemishub_backend/blob/main/contratos/openapi.json) do backend.
 

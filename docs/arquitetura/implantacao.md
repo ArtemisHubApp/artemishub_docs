@@ -44,7 +44,7 @@ flowchart LR
 | Componente | Serviço no Azure | Papel |
 |---|---|---|
 | `frontend` | build estático no `gateway` | PWA: cadastro com consentimento, login, conversas e Minha conta. O cliente da API é gerado do `contratos/openapi.json`. |
-| `gateway` | Container Apps | entrega o build do frontend e faz proxy de `/api`, mantendo a mesma origem que o cookie `SameSite=Strict` exige |
+| `gateway` | Container Apps | entrega o build do frontend e faz proxy de `/api` (tirando o prefixo; o backend atende em `/v1`), mantendo a mesma origem que o cookie `SameSite=Strict` exige |
 | `backend` | Container Apps (ingress interno) | camadas hexagonais; cadastro, sessão em cookie, conta e conversas em `/v1` ([Arquitetura do backend](backend.md)) |
 | `agents` | Container Apps (ingress interno) | multiagentes com o RAG embutido, somente leitura |
 | `leitor` | Container Apps (ingress interno, scale-to-zero) | lê o currículo em PDF ou foto na CPU, com modelo aberto; **sem saída para a internet e sem banco** |

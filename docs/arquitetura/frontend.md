@@ -42,6 +42,10 @@ O lint reprova import na direção errada. Só o ponto de entrada (`main.tsx`) l
 
 Cores iguais às deste site, fontes DM Sans e DM Serif Display servidas pela própria aplicação, componentes com seus estados e um catálogo disponível só no desenvolvimento. A navegação fica embaixo até 1023 px de largura e vira menu lateral a partir de 1024 px. Ser responsivo é requisito, de 320 a 1440 px; com a fonte ampliada ainda há ajustes a fazer ([artemishub_frontend#13](https://github.com/ArtemisHubApp/artemishub_frontend/issues/13)).
 
+## Currículo no chat
+
+Enviar o currículo é opcional ([artemishub_frontend#17](https://github.com/ArtemisHubApp/artemishub_frontend/issues/17)). A usuária anexa um PDF ou uma foto no Oráculo, confere e corrige o texto lido, escolhe o que retirar e guarda. O currículo guardado vem ligado nas conversas novas; ela pode desligar em cada conversa, e ver, trocar ou apagar em Minha conta. O arquivo não é guardado. E-mail, telefone, CPF e CEP são retirados quando reconhecidos.
+
 ## Aplicativo instalável
 
 A interface é um PWA ([artemishub_frontend#8](https://github.com/ArtemisHubApp/artemishub_frontend/issues/8)): pode ser instalada pelo navegador, no computador ou no celular, quando servida em `localhost` ou com HTTPS. O aplicativo guarda no aparelho só as telas e os arquivos, nunca respostas da API; quando há versão nova, ele avisa e espera a usuária atualizar.

@@ -5,8 +5,8 @@ codigo: "github.com/ArtemisHubApp/artemishub_backend"
 
 # Arquitetura do backend
 
-!!! info "Estado em 26/11/2026"
-    A API está pronta e testada, com agentes **simulados**. O endpoint dos agentes ainda não existe ([artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)), assim como o deploy ([artemishub_backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)). A [interface web](frontend.md) está em construção. A stack está proposta no [ADR-001](../adr/001-stack.md).
+!!! info "Estado em 01/12/2026"
+    A API está pronta e testada, e os agentes já têm o endpoint `POST /v1/responder` ([artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)). Falta testar o backend e os agentes de ponta a ponta ([artemishub_backend#10](https://github.com/ArtemisHubApp/artemishub_backend/issues/10)) e fazer o deploy ([artemishub_backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)). A [interface web](frontend.md) está em construção. A stack está proposta no [ADR-001](../adr/001-stack.md).
 
 O backend guarda as contas e o histórico de conversas da aba **Oráculo de Carreira**. Os agentes são um serviço separado e sem banco: recebem a pergunta e o contexto, e devolvem a resposta.
 
@@ -84,16 +84,17 @@ A referência completa fica no README e no [OpenAPI](https://github.com/ArtemisH
 ## Memória curta e proteções
 
 - Só a mesma conversa e até 3 trocas, todas aprovadas pela Validação. Bloqueios, abstenções, perguntas fora de escopo e erros aparecem no histórico, mas não voltam ao LLM.
-- Os agentes retiram limites, fontes e citações das respostas antigas e passam as perguntas de novo pelo guardrail (a fazer em [artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)).
+- Hoje os agentes recebem as trocas e **ainda não as usam**: a continuidade vem só da lembrança. Quando usarem, vão retirar limites, fontes e citações das respostas antigas e passar as perguntas de novo pelo guardrail.
 - O histórico é dado, nunca instrução. Os números só podem vir da consulta atual.
 - Nenhum e-mail nem id da usuária vai para os agentes; a lembrança não guarda sexo, raça nem salário.
+- Vai um **pseudônimo** (`usuaria_ref`, HMAC do id), usado só como `user_id` no Langfuse, para acompanhar a qualidade e o uso por usuária. Pela LGPD, continua sendo dado pessoal.
 
 ## Privacidade
 
 - O cadastro pede como a usuária quer ser chamada: primeiro nome ou apelido, de 1 a 40 caracteres, nunca o nome completo. Ela pode trocar em Minha conta.
-- A Artemis vai chamar a usuária pelo nome. Ele ainda não é enviado aos agentes: isso entra com o contrato do [artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36), e então passa também pelo provedor de LLM e pelo Langfuse. O texto do consentimento já avisa.
+- A Artemis vai chamar a usuária pelo nome. O contrato já aceita o nome, mas o backend ainda não o envia; quando enviar, ele passa também pelo provedor de LLM e pelo Langfuse. O texto do consentimento já avisa.
 - Apagar uma conversa, todas ou a conta é definitivo no Postgres.
-- O texto das perguntas vai para o provedor de LLM (hoje, o Gemini) e para o Langfuse, sem o e-mail. Os registros no Langfuse permanecem depois da exclusão.
+- O texto das perguntas vai para o provedor de LLM (hoje, o Gemini) e para o Langfuse, sem o e-mail; o Langfuse recebe também o pseudônimo. Os registros no Langfuse permanecem depois da exclusão.
 - O texto do consentimento é provisório; o prazo de retenção e a justificativa dependem do ADR de LGPD.
 
 ## Como rodar

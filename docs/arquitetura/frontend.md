@@ -6,7 +6,7 @@ codigo: "github.com/ArtemisHubApp/artemishub_frontend"
 # Arquitetura do frontend
 
 !!! info "Estado em 01/12/2026"
-    A interface web já permite criar conta, entrar, ver a página inicial, trocar como a usuária quer ser chamada e sair ([artemishub_frontend#11](https://github.com/ArtemisHubApp/artemishub_frontend/pull/11), em `staging`). A conversa no Oráculo de Carreira e a exclusão de conversas e da conta ainda não estão na tela. Não há deploy ([artemishub_backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)).
+    A interface web já permite criar conta, entrar, conversar com a Artemis no Oráculo de Carreira, reabrir conversas, trocar como a usuária quer ser chamada e sair ([artemishub_frontend#16](https://github.com/ArtemisHubApp/artemishub_frontend/pull/16), em `staging`). Apagar conversas e a conta ainda não está na tela. Não há deploy ([artemishub_backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)).
 
 A interface fala só com a API do [backend](backend.md). Nunca chama os agentes nem o LLM direto.
 
@@ -17,7 +17,7 @@ A interface fala só com a API do [backend](backend.md). Nunca chama os agentes 
 | Entrar e Criar conta | e-mail, senha, como a usuária quer ser chamada e aceite do Aviso de Privacidade | pronta |
 | Aviso de Privacidade | pública, com o texto que vem da API | pronta |
 | Início (aba Meus Alvos) | saudação com o nome e atalho para o Oráculo | pronta |
-| Oráculo de Carreira | conversa com a Artemis e histórico | em construção |
+| Oráculo de Carreira | conversa com a Artemis, com espera e falhas tratadas, e histórico das conversas | pronta |
 | Minha conta | nome (com edição), e-mail e sair | pronta |
 | Apagar conversas e conta | em Minha conta | em construção |
 | Rede, Academia, Mercado | abas visíveis, marcadas como "em breve" | futuras |

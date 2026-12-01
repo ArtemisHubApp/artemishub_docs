@@ -7,7 +7,7 @@ origem: "Página interativa da arquitetura (artifact de 26/11/2026) · ADR-001, 
 Esta página descreve a arquitetura do Artemis no [modelo C4](https://c4model.com): primeiro o contexto, depois os containers, os componentes do frontend e do backend, a implantação e a sequência de uma pergunta. O plano de dados (DAGs, DVC, MLflow), a stack e o custo estão em [Implantação e pipelines de dados](implantacao.md).
 
 !!! info "Planejado e existente"
-    O backend, os agents e o RAG já existem. O frontend está em construção. A implantação no Azure, o leitor de currículo e as DAGs são propostas do [ADR-012](../adr/012-implantacao-e-pipelines-de-dados.md), ainda **não implantadas**. A versão interativa, em que cada bloco mostra responsabilidades, decisões e lacunas, está [nesta página](https://claude.ai/artifact/HUeEJjiyqYsEZNYqVjAPUy).
+    O backend, os agents, o RAG e o leitor de currículo já existem. O frontend está em construção. A implantação no Azure e as DAGs são propostas do [ADR-012](../adr/012-implantacao-e-pipelines-de-dados.md), ainda **não implantadas**. A versão interativa, em que cada bloco mostra responsabilidades, decisões e lacunas, está [nesta página](https://claude.ai/artifact/HUeEJjiyqYsEZNYqVjAPUy).
 
 **Como ler os diagramas:**
 - Retângulos são containers ou componentes; cilindros são armazenamento.
@@ -134,8 +134,8 @@ flowchart LR
 | `GET` · `POST` · `DELETE` | `/v1/conversas` | Lista de conversas | cookie (+ `Origin` na escrita) | paginação por cursor |
 | `GET` · `DELETE` | `/v1/conversas/{id}` | Conversa | cookie (+ `Origin` no `DELETE`) | só a dona vê (RNF-06) |
 | `POST` | `/v1/conversas/{id}/mensagens` | Conversa | cookie + `Origin` | chama os agents; até 60 s |
-| `POST` | `/v1/curriculo/leitura` | Meu currículo | cookie + `Origin` | **planejada**: devolve o texto para conferir, nada é gravado |
-| `PUT` · `GET` · `DELETE` | `/v1/curriculo` | Meu currículo | cookie (+ `Origin` na escrita) | **planejada**: guarda só o texto conferido e mascarado |
+| `POST` | `/v1/curriculo/leitura` | Meu currículo | cookie + `Origin` | na `staging`: devolve o texto para conferir, nada é gravado |
+| `PUT` · `GET` · `DELETE` | `/v1/curriculo` | Meu currículo | cookie (+ `Origin` na escrita) | na `staging`: guarda só o texto conferido e mascarado |
 
 Toda resposta de `/v1` sai com `Cache-Control: no-store`. O contrato completo está no [`openapi.json`](https://github.com/ArtemisHubApp/artemishub_backend/blob/main/contratos/openapi.json) do backend.
 
@@ -234,7 +234,7 @@ Cada fronteira entre repositórios tem um contrato escrito, que deve ser validad
 |---|---|---|---|
 | frontend → backend | `contratos/openapi.json`, gerado dos modelos Pydantic do FastAPI | backend | gerar o cliente TypeScript desse arquivo e falhar o CI do frontend quando ele mudar |
 | backend → agents | `contratos/responder.v1.schema.json` (JSON Schema, cópia nos dois repos) | backend e agents, com teste de contrato em cada um | conferir no CI que as duas cópias são iguais |
-| backend → leitor | `contratos/leitor.v1.schema.json` (planejado) | — | parte do plano do currículo (backend#3, agents#14) |
+| backend → leitor | `contratos/leitor.v1.schema.json` | — | testado nos dois lados (backend#36, agents#72) |
 | `dag_rais` → agents | tabelas parquet da RAIS | ninguém | schema validado antes do `dvc push` e no startup ([agents#64](https://github.com/ArtemisHubApp/artemishub_agents/issues/64)) |
 | `dag_rag` → agents | índice do ChromaDB + manifesto (modelo, revisão, hash) | agents | schema do manifesto, versionado com o índice |
 | agents → LLM | prompts versionados no Langfuse; saída em texto com `[FONTE N]` | Validação | saída estruturada para a Validação conferir campos |

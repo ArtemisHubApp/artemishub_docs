@@ -6,7 +6,7 @@ codigo: "github.com/ArtemisHubApp/artemishub_backend"
 # Arquitetura do backend
 
 !!! info "Estado em 01/12/2026"
-    A API está pronta e testada, e os agentes já têm o endpoint `POST /v1/responder` ([artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)). Falta testar o backend e os agentes de ponta a ponta ([artemishub_backend#10](https://github.com/ArtemisHubApp/artemishub_backend/issues/10)) e fazer o deploy ([artemishub_backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)). A [interface web](frontend.md) está em construção. A stack está proposta no [ADR-001](../adr/001-stack.md).
+    A API está pronta e testada, e os agentes já têm o endpoint `POST /v1/responder` ([artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)). Falta testar o backend e os agentes de ponta a ponta ([artemishub_backend#10](https://github.com/ArtemisHubApp/artemishub_backend/issues/10)) e fazer o deploy ([artemishub_backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)). O envio de currículo, o currículo no chat e a análise dele pelos agentes estão na `staging` (ainda não na `main`). A [interface web](frontend.md) está em construção. A stack está proposta no [ADR-001](../adr/001-stack.md).
 
 O backend guarda as contas e o histórico de conversas da aba **Oráculo de Carreira**. Os agentes são um serviço separado e sem banco: recebem a pergunta e o contexto, e devolvem a resposta.
 
@@ -16,8 +16,9 @@ O backend guarda as contas e o histórico de conversas da aba **Oráculo de Carr
 flowchart LR
     U([Usuária]) --> FE[Interface web<br/>Oráculo de Carreira]
     FE -- "HTTPS, mesmo endereço<br/>cookie de sessão" --> BE[artemishub_backend<br/>FastAPI]
-    BE --> DB[(Postgres<br/>contas, conversas, mensagens)]
+    BE --> DB[(Postgres<br/>contas, conversas, mensagens,<br/>texto do currículo)]
     BE -- token de serviço --> AG[artemishub_agents<br/>POST /v1/responder]
+    BE -- "bytes do currículo, token de serviço" --> LE[leitor<br/>sem internet, sem banco]
     AG --> RAG[artemishub_rag]
     AG --> RAIS[(RAIS)]
     AG --> LLM[(LLM<br/>provedor configurável)]
@@ -61,9 +62,42 @@ O banco não fica preso enquanto os agentes respondem. Se a trava passar de 60 s
 | Contas | `POST /v1/auth/cadastro`, `POST /v1/auth/login`, `POST /v1/auth/sair`, `GET`, `PATCH` e `DELETE /v1/conta`, `GET /v1/consentimento` |
 | Conversas | `GET`, `POST` e `DELETE /v1/conversas` (lista paginada, criar, apagar todas), `GET` e `DELETE /v1/conversas/{id}` |
 | Perguntas | `POST /v1/conversas/{id}/mensagens` |
+| Currículo | `POST /v1/curriculo/leitura`, `PUT`, `GET` e `DELETE /v1/curriculo`, `PATCH /v1/conversas/{id}` |
 | Saúde | `GET /health` |
 
-A referência completa fica no README e no [OpenAPI](https://github.com/ArtemisHubApp/artemishub_backend/blob/main/contratos/openapi.json) do repositório.
+A referência completa fica no README e no [OpenAPI](https://github.com/ArtemisHubApp/artemishub_backend/blob/staging/contratos/openapi.json) do repositório.
+
+## Currículo
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Usuária
+    participant B as Backend
+    participant L as Leitor
+    participant P as Postgres
+    U->>B: envia PDF, JPEG ou PNG (até 10 MB)
+    B->>B: confere o tipo pelo conteúdo
+    B->>L: bytes do arquivo
+    L-->>B: texto e trechos com dados pessoais
+    B-->>U: texto para conferir (nada gravado)
+    U->>B: texto conferido e o que retirar
+    B->>B: retira e-mail, telefone, CPF e CEP
+    B->>P: grava só o texto mascarado
+```
+
+- **O arquivo nunca é gravado**, nem em arquivo temporário. O PDF pode ter até 5 páginas; o modelo de leitura está no [ADR-014](../adr/014-modelo-de-leitura-de-curriculo.md).
+- **Mesmo chat:** não há um tipo de conversa para currículo. Conversa criada quando já há currículo salvo nasce usando-o; as anteriores, não. A usuária liga e desliga em cada conversa, e apagar o currículo desliga todas.
+- Nas conversas ligadas, o texto mascarado vai aos agentes em toda pergunta. Eles só o usam quando a pergunta é sobre o currículo ou o perfil; nas outras, não vai a lugar nenhum.
+
+### Como o currículo é analisado
+
+- A Artemis aponta competências, cada uma com o **trecho do currículo** que a mostra, além de pontos fortes, lacunas e sugestões.
+- O LLM propõe e o código confere: competência sem trecho literal no currículo é descartada, assim como sugestão com link ou valor. O restante é apresentado como interpretação.
+- O texto vai ao provedor de LLM, mas **não vai para o Langfuse**: lá ficam só contagens.
+- **Limites:** o trecho existir não prova que ele sustenta a competência, as respostas variam entre execuções e ainda não há avaliação com gabarito ([artemishub_agents#62](https://github.com/ArtemisHubApp/artemishub_agents/issues/62)), avaliação de viés conclusiva nem a bateria de testes de injeção ([artemishub_agents#21](https://github.com/ArtemisHubApp/artemishub_agents/issues/21)).
+- Guardar e confirmar competências na tela ainda não existe ([artemishub_agents#10](https://github.com/ArtemisHubApp/artemishub_agents/issues/10)).
+- O leitor ocupado ou fora do ar responde 503; arquivo ilegível ou de outro tipo, 415; grande demais, 413.
 
 ## Dados
 
@@ -72,6 +106,7 @@ A referência completa fica no README e no [OpenAPI](https://github.com/ArtemisH
 | `usuarias` | nome (primeiro nome ou apelido), e-mail, hash da senha (argon2) e data do consentimento |
 | `conversas` | dona, título, lembrança (intenção, ocupação e UF) e a trava de pergunta em andamento |
 | `mensagens` | texto, quem escreveu, ligação entre pergunta e resposta, e se a resposta foi aprovada ou bloqueada |
+| `curriculos` | um por usuária: o texto conferido e mascarado, como foi lido e com qual modelo |
 
 ## Sessão e segurança
 
@@ -95,6 +130,7 @@ A referência completa fica no README e no [OpenAPI](https://github.com/ArtemisH
 - A Artemis vai chamar a usuária pelo nome. O contrato já aceita o nome, mas o backend ainda não o envia; quando enviar, ele passa também pelo provedor de LLM e pelo Langfuse. O texto do consentimento já avisa.
 - Apagar uma conversa, todas ou a conta é definitivo no Postgres.
 - O texto das perguntas vai para o provedor de LLM (hoje, o Gemini). O Langfuse recebe as perguntas, as respostas, informações tiradas delas (como ocupação e estado), o identificador da conversa e o pseudônimo, sem o e-mail. Os registros no Langfuse permanecem depois da exclusão.
+- O currículo é guardado só como texto, sem e-mail, telefone, CPF e CEP; nome e endereço saem se ela escolher. Quem já tinha conta não aceitou a frase do consentimento sobre currículo.
 - O texto do consentimento é provisório; o prazo de retenção e a justificativa dependem do ADR de LGPD.
 
 ## Como rodar

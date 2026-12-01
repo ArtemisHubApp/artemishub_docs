@@ -7,7 +7,7 @@ origem: "Página interativa da arquitetura (artifact de 26/11/2026) · ADR-001, 
 Esta página descreve a arquitetura do Artemis no [modelo C4](https://c4model.com): primeiro o contexto, depois os containers, os componentes do frontend e do backend, a implantação e a sequência de uma pergunta. O plano de dados (DAGs, DVC, MLflow), a stack e o custo estão em [Implantação e pipelines de dados](implantacao.md).
 
 !!! info "Planejado e existente"
-    O backend, os agents e o RAG já existem. O frontend está em construção. A implantação no Azure, o leitor de currículo e as DAGs são propostas do [ADR-012](../adr/012-implantacao-e-pipelines-de-dados.md), ainda **não implantadas**. A versão interativa, em que cada bloco mostra responsabilidades, decisões e lacunas, está [nesta página](https://claude.ai/artifact/HUeEJjiyqYsEZNYqVjAPUy).
+    O backend, os agents, o RAG e o leitor de currículo já existem. O frontend está em construção. A implantação no Azure e as DAGs são propostas do [ADR-012](../adr/012-implantacao-e-pipelines-de-dados.md), ainda **não implantadas**. A versão interativa, em que cada bloco mostra responsabilidades, decisões e lacunas, está [nesta página](https://claude.ai/artifact/HUeEJjiyqYsEZNYqVjAPUy).
 
 **Como ler os diagramas:**
 - Retângulos são containers ou componentes; cilindros são armazenamento.
@@ -68,7 +68,7 @@ flowchart LR
 
     U --> FE
     FE --> SW
-    FE -- "HTTPS /api · cookie HttpOnly" --> GW
+    FE -- "HTTPS /api/v1 · cookie HttpOnly" --> GW
     GW -- "HTTP interno · OpenAPI" --> BE
     BE -- "SQL · TLS" --> PG
     BE -- "POST responder v1 · token de serviço" --> AG
@@ -83,8 +83,8 @@ flowchart LR
 
 | Container | Responsabilidade | Decisões |
 |---|---|---|
-| Frontend PWA | Cadastro com consentimento, login, conversas e Minha conta. Cliente tipado gerado do `openapi.json`. O service worker nunca guarda respostas de `/v1` | ADR-001, ADR-010, ADR-012 |
-| gateway | Entrega o build do frontend e repassa `/api`. Mantém a mesma origem que o cookie `SameSite=Strict` exige | ADR-001, ADR-012 |
+| Frontend PWA | Cadastro com consentimento, login, conversas e Minha conta. Cliente tipado gerado do `openapi.json`. O service worker nunca guarda respostas de `/api` | ADR-001, ADR-010, ADR-012 |
+| gateway | Entrega o build do frontend e repassa `/api`, tirando o prefixo. Mantém a mesma origem que o cookie `SameSite=Strict` exige | ADR-001, ADR-012 |
 | backend | Contas, sessão, conversas e chamada aos agents. Recebe o currículo, manda os bytes ao leitor, aplica a máscara obrigatória e guarda só o texto | ADR-001, ADR-010 |
 | agents | Orquestrador, Pesquisa, Análise e Validação. Índice do RAG e tabelas da RAIS somente leitura, dentro da imagem | ADR-002, ADR-011, ADR-012 |
 | leitor | Lê o currículo em PDF ou foto na CPU, com modelo aberto. Isolado, porque é quem abre arquivos de terceiros | [desenho do currículo](https://github.com/ArtemisHubApp/artemishub_backend/blob/claude/pensive-franklin-ggl64a/docs/superpowers/specs/2026-11-26-curriculo-design.md) |
@@ -134,8 +134,8 @@ flowchart LR
 | `GET` · `POST` · `DELETE` | `/v1/conversas` | Lista de conversas | cookie (+ `Origin` na escrita) | paginação por cursor |
 | `GET` · `DELETE` | `/v1/conversas/{id}` | Conversa | cookie (+ `Origin` no `DELETE`) | só a dona vê (RNF-06) |
 | `POST` | `/v1/conversas/{id}/mensagens` | Conversa | cookie + `Origin` | chama os agents; até 60 s |
-| `POST` | `/v1/curriculo/leitura` | Meu currículo | cookie + `Origin` | **planejada**: devolve o texto para conferir, nada é gravado |
-| `PUT` · `GET` · `DELETE` | `/v1/curriculo` | Meu currículo | cookie (+ `Origin` na escrita) | **planejada**: guarda só o texto conferido e mascarado |
+| `POST` | `/v1/curriculo/leitura` | Meu currículo | cookie + `Origin` | pronta, não implantada: devolve o texto para conferir, nada é gravado |
+| `PUT` · `GET` · `DELETE` | `/v1/curriculo` | Meu currículo | cookie (+ `Origin` na escrita) | pronta, não implantada: guarda só o texto conferido e mascarado |
 
 Toda resposta de `/v1` sai com `Cache-Control: no-store`. O contrato completo está no [`openapi.json`](https://github.com/ArtemisHubApp/artemishub_backend/blob/main/contratos/openapi.json) do backend.
 
@@ -233,8 +233,8 @@ Cada fronteira entre repositórios tem um contrato escrito, que deve ser validad
 | Fronteira | Contrato | Valida hoje | Falta |
 |---|---|---|---|
 | frontend → backend | `contratos/openapi.json`, gerado dos modelos Pydantic do FastAPI | backend | gerar o cliente TypeScript desse arquivo e falhar o CI do frontend quando ele mudar |
-| backend → agents | `contratos/responder.v1.schema.json` (JSON Schema, rascunho) | só o backend | modelos Pydantic nos agents a partir do mesmo schema e teste de contrato nos dois CIs ([agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)) |
-| backend → leitor | `contratos/leitor.v1.schema.json` (planejado) | — | parte do plano do currículo (backend#3, agents#14) |
+| backend → agents | `contratos/responder.v1.schema.json` (JSON Schema, cópia nos dois repos) | backend e agents, com teste de contrato em cada um | conferir no CI que as duas cópias são iguais |
+| backend → leitor | `contratos/leitor.v1.schema.json` | — | testado nos dois lados (backend#36, agents#72) |
 | `dag_rais` → agents | tabelas parquet da RAIS | ninguém | schema validado antes do `dvc push` e no startup ([agents#64](https://github.com/ArtemisHubApp/artemishub_agents/issues/64)) |
 | `dag_rag` → agents | índice do ChromaDB + manifesto (modelo, revisão, hash) | agents | schema do manifesto, versionado com o índice |
 | agents → LLM | prompts versionados no Langfuse; saída em texto com `[FONTE N]` | Validação | saída estruturada para a Validação conferir campos |
@@ -248,7 +248,7 @@ Levantadas na revisão de arquitetura do ADR-012, lendo o código e os ADRs. **A
 | alta | Decisão | O ADR-001 diz que os agents não têm banco; o ADR-002 põe o checkpointer do RF-09 no Postgres | [docs#50](https://github.com/ArtemisHubApp/artemishub_docs/issues/50) |
 | alta | LGPD | Retenção, Langfuse que guarda os traces depois da exclusão, Gemini no tier gratuito, menores de idade | [docs#51](https://github.com/ArtemisHubApp/artemishub_docs/issues/51) |
 | alta | Desempenho | Timeout de 60 s e sem streaming, contra a meta de 10 s | [backend#27](https://github.com/ArtemisHubApp/artemishub_backend/issues/27) |
-| alta | Contratos | Os agents ainda não têm servidor HTTP; o contrato está em rascunho | [agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36) |
+| alta | Integração | Backend e agents ainda não foram testados de ponta a ponta | [backend#10](https://github.com/ArtemisHubApp/artemishub_backend/issues/10) |
 | alta | Entrega | Migrações, rollback e restauração ainda não fazem parte do deploy | [backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6) |
 | média | Contratos | Tabelas da RAIS publicadas sem schema | [agents#64](https://github.com/ArtemisHubApp/artemishub_agents/issues/64) |
 | média | Observabilidade | Sem id de correlação entre backend, agents e Langfuse | [backend#28](https://github.com/ArtemisHubApp/artemishub_backend/issues/28) |

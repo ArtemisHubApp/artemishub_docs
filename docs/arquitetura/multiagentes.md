@@ -141,6 +141,8 @@ sequenceDiagram
 
 Também já entraram (19/11): sessão por conversa no chat do terminal, o prompt da Análise versionado só no Langfuse (`artemis/analise-resposta`), environment e release, scores por trace (`validacao_aprovada`, `tentativas`, `abstencao`, `bloqueada`, `fora_de_escopo`) e memória da conversa só com intenção, ocupação e UF ([artemishub_agents#41](https://github.com/ArtemisHubApp/artemishub_agents/pull/41), [#46](https://github.com/ArtemisHubApp/artemishub_agents/pull/46), [#47](https://github.com/ArtemisHubApp/artemishub_agents/pull/47), [#49](https://github.com/ArtemisHubApp/artemishub_agents/pull/49)). Datasets e o `mask()` de PII entram nas próximas semanas. A Pesquisa usa o pacote `artemis_rag` no mesmo processo dos agentes ([artemishub_agents#55](https://github.com/ArtemisHubApp/artemishub_agents/pull/55)).
 
+**API para o backend (01/12):** `POST /v1/responder`, sem banco e com token de serviço, segue o contrato `responder.v1.schema.json` ([artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)). A lembrança da conversa entra e sai em cada pedido; o histórico e o nome são aceitos e ainda não usados. No Langfuse, a sessão é o id da conversa, `user_id` é um pseudônimo calculado pelo backend e a resposta leva o `trace_id`.
+
 ## Ordem de implementação
 
 1. **Até 20/11:** ADR do framework (este repositório), remote do DVC configurado e tabela de medianas por família CBO × UF × sexo versionada no git.
@@ -148,3 +150,7 @@ Também já entraram (19/11): sessão por conversa no chat do terminal, o prompt
 3. **Feito em 19/11:** grafo da demo (Orquestrador, Pesquisa, Análise e Validação) com testes por nó e de ponta a ponta, executor `uv run python -m src.agentes.demo` e Langfuse instrumentando o grafo ([artemishub_agents#27](https://github.com/ArtemisHubApp/artemishub_agents/issues/27)).
 4. Datasets de avaliação e de injeção no CI; juiz por LLM na Validação.
 5. [Modelo salarial](modelo-salarial.md) no lugar das medianas; agente Perfil; subgrafo de Negociação; Oportunidades e Plano.
+
+## Análise de currículo
+
+Quando a conversa usa o currículo e a pergunta é sobre ele ou sobre o perfil, o Orquestrador segue um caminho **fora do grafo**: o LLM propõe competências e o código confere o trecho citado. O currículo não vai para o Langfuse. Detalhes e limites na [página do backend](backend.md#como-o-curriculo-e-analisado).

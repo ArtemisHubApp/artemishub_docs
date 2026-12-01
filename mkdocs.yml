@@ -136,6 +136,7 @@ nav:
       - Arquitetura do RAG: arquitetura/rag.md
       - Arquitetura multiagente: arquitetura/multiagentes.md
       - Arquitetura do backend: arquitetura/backend.md
+      - Arquitetura do frontend: arquitetura/frontend.md
       - Consulta salarial (RAIS): arquitetura/consulta-salarial.md
       - Modelo salarial: arquitetura/modelo-salarial.md
       - Implantação e pipelines de dados: arquitetura/implantacao.md
@@ -153,6 +154,8 @@ nav:
           - ADR-010 Código limpo e hexagonal: adr/010-codigo-limpo-hexagonal.md
           - ADR-011 Orquestrador formata a resposta: adr/011-orquestrador-formata-resposta.md
           - ADR-012 Implantação e pipelines de dados: adr/012-implantacao-e-pipelines-de-dados.md
+          - ADR-013 SemVer e releases: adr/013-semver-e-releases.md
+          - ADR-014 Modelo de leitura de currículo: adr/014-modelo-de-leitura-de-curriculo.md
   - Avaliação:
       - avaliacao/index.md
       - Limitações e próximos passos: avaliacao/limitacoes.md

@@ -44,7 +44,7 @@ flowchart LR
 | Componente | Serviço no Azure | Papel |
 |---|---|---|
 | `frontend` | build estático no `gateway` | PWA: cadastro com consentimento, login, conversas e Minha conta. O cliente da API é gerado do `contratos/openapi.json`. |
-| `gateway` | Container Apps | entrega o build do frontend e faz proxy de `/api`, mantendo a mesma origem que o cookie `SameSite=Strict` exige |
+| `gateway` | Container Apps | entrega o build do frontend e faz proxy de `/api` (tirando o prefixo; o backend atende em `/v1`), mantendo a mesma origem que o cookie `SameSite=Strict` exige |
 | `backend` | Container Apps (ingress interno) | camadas hexagonais; cadastro, sessão em cookie, conta e conversas em `/v1` ([Arquitetura do backend](backend.md)) |
 | `agents` | Container Apps (ingress interno) | multiagentes com o RAG embutido, somente leitura |
 | `leitor` | Container Apps (ingress interno, scale-to-zero) | lê o currículo em PDF ou foto na CPU, com modelo aberto; **sem saída para a internet e sem banco** |
@@ -62,7 +62,7 @@ O currículo enviado (PDF ou foto) **nunca é gravado**: passa só pela memória
 | Backend | Python 3.12, FastAPI, SQLAlchemy 2 async, asyncpg, Alembic, Postgres 16; pytest e testcontainers | em uso |
 | Agentes | Python 3.12, LangGraph, `langchain-openai` (Gemini Flash), Langfuse, pandas, pyarrow | em uso |
 | RAG | Python 3.11 a 3.13, ChromaDB, sentence-transformers (MiniLM multilíngue), BM25 + RRF, PyMuPDF, BeautifulSoup, httpx | em uso |
-| Leitor de currículo | PyMuPDF e um modelo aberto de leitura de imagem na CPU (candidatos: RapidOCR, docTR, Florence-2; escolha da Ana Julia) | planejado ([agents#14](https://github.com/ArtemisHubApp/artemishub_agents/issues/14)) |
+| Leitor de currículo | PyMuPDF e Tesseract 5 em português na CPU ([ADR-014](../adr/014-modelo-de-leitura-de-curriculo.md)) | pronto, ainda não implantado |
 | Dados e MLOps | DVC e DagsHub (em uso); Airflow 3, MLflow e o modelo salarial (planejados) | parcial |
 | Infra e entrega | uv, Docker, docker compose, GitHub Actions (em uso); Caddy, Azure Container Apps, Postgres Flexible, GHCR ou ACR, Azure Budgets (planejados) | parcial |
 | Docs e processo | MkDocs Material, GitHub Pages, ADRs, `AGENTS.md`, Superpowers (SDD), GitHub Projects | em uso |

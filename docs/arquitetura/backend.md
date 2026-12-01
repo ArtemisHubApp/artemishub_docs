@@ -6,7 +6,7 @@ codigo: "github.com/ArtemisHubApp/artemishub_backend"
 # Arquitetura do backend
 
 !!! info "Estado em 01/12/2026"
-    A API está pronta e testada, e os agentes já têm o endpoint `POST /v1/responder` ([artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)). Falta testar o backend e os agentes de ponta a ponta ([artemishub_backend#10](https://github.com/ArtemisHubApp/artemishub_backend/issues/10)) e fazer o deploy ([artemishub_backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)). O envio de currículo, o currículo no chat e a análise dele pelos agentes estão na `staging` (ainda não na `main`). A [interface web](frontend.md) está em construção. A stack está proposta no [ADR-001](../adr/001-stack.md).
+    A API está pronta e testada, e os agentes já têm o endpoint `POST /v1/responder` ([artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)). Falta testar o backend e os agentes de ponta a ponta ([artemishub_backend#10](https://github.com/ArtemisHubApp/artemishub_backend/issues/10)) e fazer o deploy ([artemishub_backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)). O envio de currículo, o currículo no chat e a análise dele pelos agentes já estão no código (v0.1.0), ainda sem implantação. A [interface web](frontend.md) está em construção. A stack está proposta no [ADR-001](../adr/001-stack.md).
 
 O backend guarda as contas e o histórico de conversas da aba **Oráculo de Carreira**. Os agentes são um serviço separado e sem banco: recebem a pergunta e o contexto, e devolvem a resposta.
 
@@ -65,7 +65,7 @@ O banco não fica preso enquanto os agentes respondem. Se a trava passar de 60 s
 | Currículo | `POST /v1/curriculo/leitura`, `PUT`, `GET` e `DELETE /v1/curriculo`, `PATCH /v1/conversas/{id}` |
 | Saúde | `GET /health` |
 
-A referência completa fica no README e no [OpenAPI](https://github.com/ArtemisHubApp/artemishub_backend/blob/staging/contratos/openapi.json) do repositório.
+A referência completa fica no README e no [OpenAPI](https://github.com/ArtemisHubApp/artemishub_backend/blob/main/contratos/openapi.json) do repositório.
 
 ## Currículo
 

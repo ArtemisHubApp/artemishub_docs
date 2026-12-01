@@ -94,7 +94,7 @@ A referência completa fica no README e no [OpenAPI](https://github.com/ArtemisH
 - O cadastro pede como a usuária quer ser chamada: primeiro nome ou apelido, de 1 a 40 caracteres, nunca o nome completo. Ela pode trocar em Minha conta.
 - A Artemis vai chamar a usuária pelo nome. O contrato já aceita o nome, mas o backend ainda não o envia; quando enviar, ele passa também pelo provedor de LLM e pelo Langfuse. O texto do consentimento já avisa.
 - Apagar uma conversa, todas ou a conta é definitivo no Postgres.
-- O texto das perguntas vai para o provedor de LLM (hoje, o Gemini) e para o Langfuse, sem o e-mail; o Langfuse recebe também o pseudônimo. Os registros no Langfuse permanecem depois da exclusão.
+- O texto das perguntas vai para o provedor de LLM (hoje, o Gemini). O Langfuse recebe as perguntas, as respostas, informações tiradas delas (como ocupação e estado), o identificador da conversa e o pseudônimo, sem o e-mail. Os registros no Langfuse permanecem depois da exclusão.
 - O texto do consentimento é provisório; o prazo de retenção e a justificativa dependem do ADR de LGPD.
 
 ## Como rodar

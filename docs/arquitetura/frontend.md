@@ -42,9 +42,9 @@ O lint reprova import na direção errada. Só o ponto de entrada (`main.tsx`) l
 
 Cores iguais às deste site, fontes DM Sans e DM Serif Display servidas pela própria aplicação, componentes com seus estados e um catálogo disponível só no desenvolvimento. A navegação fica embaixo até 1023 px de largura e vira menu lateral a partir de 1024 px. Ser responsivo é requisito, de 320 a 1440 px; com a fonte ampliada ainda há ajustes a fazer ([artemishub_frontend#13](https://github.com/ArtemisHubApp/artemishub_frontend/issues/13)).
 
-## Próximos passos
+## Aplicativo instalável
 
-- Instalar como aplicativo, PWA ([artemishub_frontend#8](https://github.com/ArtemisHubApp/artemishub_frontend/issues/8)).
+A interface é um PWA ([artemishub_frontend#8](https://github.com/ArtemisHubApp/artemishub_frontend/issues/8)): pode ser instalada pelo navegador, no computador ou no celular, quando servida em `localhost` ou com HTTPS. O aplicativo guarda no aparelho só as telas e os arquivos, nunca respostas da API; quando há versão nova, ele avisa e espera a usuária atualizar.
 
 ## Sessão e privacidade
 

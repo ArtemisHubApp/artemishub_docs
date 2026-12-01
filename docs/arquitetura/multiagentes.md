@@ -150,3 +150,7 @@ Também já entraram (19/11): sessão por conversa no chat do terminal, o prompt
 3. **Feito em 19/11:** grafo da demo (Orquestrador, Pesquisa, Análise e Validação) com testes por nó e de ponta a ponta, executor `uv run python -m src.agentes.demo` e Langfuse instrumentando o grafo ([artemishub_agents#27](https://github.com/ArtemisHubApp/artemishub_agents/issues/27)).
 4. Datasets de avaliação e de injeção no CI; juiz por LLM na Validação.
 5. [Modelo salarial](modelo-salarial.md) no lugar das medianas; agente Perfil; subgrafo de Negociação; Oportunidades e Plano.
+
+## Análise de currículo
+
+Quando a conversa usa o currículo e a pergunta é sobre ele ou sobre o perfil, o Orquestrador segue um caminho **fora do grafo**: o LLM propõe competências e o código confere o trecho citado. O currículo não vai para o Langfuse. Detalhes e limites na [página do backend](backend.md#como-o-curriculo-e-analisado).

@@ -6,7 +6,7 @@ codigo: "github.com/ArtemisHubApp/artemishub_backend"
 # Arquitetura do backend
 
 !!! info "Estado em 01/12/2026"
-    A API está pronta e testada, e os agentes já têm o endpoint `POST /v1/responder` ([artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)). Falta testar o backend e os agentes de ponta a ponta ([artemishub_backend#10](https://github.com/ArtemisHubApp/artemishub_backend/issues/10)) e fazer o deploy ([artemishub_backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)). O envio de currículo e o currículo no chat estão na `staging` (ainda não na `main`). A [interface web](frontend.md) está em construção. A stack está proposta no [ADR-001](../adr/001-stack.md).
+    A API está pronta e testada, e os agentes já têm o endpoint `POST /v1/responder` ([artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)). Falta testar o backend e os agentes de ponta a ponta ([artemishub_backend#10](https://github.com/ArtemisHubApp/artemishub_backend/issues/10)) e fazer o deploy ([artemishub_backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)). O envio de currículo, o currículo no chat e a análise dele pelos agentes estão na `staging` (ainda não na `main`). A [interface web](frontend.md) está em construção. A stack está proposta no [ADR-001](../adr/001-stack.md).
 
 O backend guarda as contas e o histórico de conversas da aba **Oráculo de Carreira**. Os agentes são um serviço separado e sem banco: recebem a pergunta e o contexto, e devolvem a resposta.
 
@@ -88,7 +88,15 @@ sequenceDiagram
 
 - **O arquivo nunca é gravado**, nem em arquivo temporário. O PDF pode ter até 5 páginas; o modelo de leitura está no [ADR-014](../adr/014-modelo-de-leitura-de-curriculo.md).
 - **Mesmo chat:** não há um tipo de conversa para currículo. Conversa criada quando já há currículo salvo nasce usando-o; as anteriores, não. A usuária liga e desliga em cada conversa, e apagar o currículo desliga todas.
-- Nas conversas ligadas, o texto mascarado vai aos agentes em toda pergunta. **Os agentes recebem e ainda não usam** na resposta ([artemishub_agents#10](https://github.com/ArtemisHubApp/artemishub_agents/issues/10)).
+- Nas conversas ligadas, o texto mascarado vai aos agentes em toda pergunta. Eles só o usam quando a pergunta é sobre o currículo ou o perfil; nas outras, não vai a lugar nenhum.
+
+### Como o currículo é analisado
+
+- A Artemis aponta competências, cada uma com o **trecho do currículo** que a mostra, além de pontos fortes, lacunas e sugestões.
+- O LLM propõe e o código confere: competência sem trecho literal no currículo é descartada, assim como sugestão com link ou valor. O restante é apresentado como interpretação.
+- O texto vai ao provedor de LLM, mas **não vai para o Langfuse**: lá ficam só contagens.
+- **Limites:** o trecho existir não prova que ele sustenta a competência, as respostas variam entre execuções e ainda não há avaliação com gabarito ([artemishub_agents#62](https://github.com/ArtemisHubApp/artemishub_agents/issues/62)), avaliação de viés conclusiva nem a bateria de testes de injeção ([artemishub_agents#21](https://github.com/ArtemisHubApp/artemishub_agents/issues/21)).
+- Guardar e confirmar competências na tela ainda não existe ([artemishub_agents#10](https://github.com/ArtemisHubApp/artemishub_agents/issues/10)).
 - O leitor ocupado ou fora do ar responde 503; arquivo ilegível ou de outro tipo, 415; grande demais, 413.
 
 ## Dados

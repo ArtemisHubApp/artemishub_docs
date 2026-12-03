@@ -16,6 +16,7 @@ A interface fala só com a API do [backend](backend.md). Nunca chama os agentes 
 |---|---|---|
 | Entrar e Criar conta | e-mail, senha, como a usuária quer ser chamada e aceite do Aviso de Privacidade | pronta |
 | Aviso de Privacidade | pública, com o texto que vem da API | pronta |
+| Boas-vindas (`/boas-vindas`) | onboarding em passos curtos para conhecer a usuária, com tela extra opcional de dados de impacto | em construção |
 | Início (aba Meus Alvos) | saudação com o nome e atalho para o Oráculo | pronta |
 | Oráculo de Carreira | conversa com a Artemis, com espera e falhas tratadas, e histórico das conversas | pronta |
 | Minha conta | nome (com edição), e-mail e sair | pronta |
@@ -45,6 +46,17 @@ Cores iguais às deste site, fontes DM Sans e DM Serif Display servidas pela pr�
 ## Currículo no chat
 
 Enviar o currículo é opcional ([artemishub_frontend#17](https://github.com/ArtemisHubApp/artemishub_frontend/issues/17)). A usuária anexa um PDF ou uma foto no Oráculo, confere e corrige o texto lido, escolhe o que retirar e guarda. O currículo guardado vem ligado nas conversas novas; ela pode desligar em cada conversa, e ver, trocar ou apagar em Minha conta. O arquivo não é guardado. E-mail, telefone, CPF e CEP são retirados quando reconhecidos.
+
+## Onboarding
+
+Na primeira entrada depois do login, a usuária vê o onboarding em `/boas-vindas` ([artemishub_frontend#23](https://github.com/ArtemisHubApp/artemishub_frontend/issues/23)): passos de uma pergunta, com "Por que perguntamos:" em cada um e uma barra de progresso em forma de flecha até o alvo. As respostas viram o perfil no backend ([ADR-016](../adr/016-perfil-e-dados-de-impacto.md)).
+
+- **Terminar depois:** o fluxo fecha e não abre sozinho de novo; o Início mostra um cartão para retomar de onde parou.
+- **Tela extra, opcional:** faixa de idade, cor ou raça e gênero, só com a autorização marcada. Fica separada do perfil e nunca vai para a IA.
+- **Minha conta:** mostra as respostas, permite editar ou apagar o perfil, e mostra se os dados de impacto estão compartilhados, com opção de retirar.
+- **Celular primeiro:** uma coluna até 1023 px, com o botão de avançar fixo no rodapé (respeitando a área segura do aparelho); duas colunas a partir de 1024 px. Opções são `radio` e `checkbox` nativos, com alvo de toque de 44 px.
+
+Desenho completo no [repositório do frontend](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-03-onboarding-design.md).
 
 ## Aplicativo instalável
 

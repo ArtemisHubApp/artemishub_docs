@@ -36,5 +36,14 @@ A demonstração executa uma pergunta de exemplo e mostra as etapas do grafo. O 
 
 Confira a UF e a família ocupacional usadas nas estatísticas salariais e abra as fontes citadas nas respostas sobre direitos. Se o protótipo se abstiver, o texto não mostra o motivo: veja-o no passo a passo (`/passos` no chat) antes de reformular a pergunta. Veja o [fluxo multiagente](../arquitetura/multiagentes.md) e os [limites dos dados salariais](../arquitetura/consulta-salarial.md#como-interpretar).
 
+## Sistema completo na sua máquina
+
+Para ver o sistema inteiro funcionando, sem conta de nuvem e só com o Docker, use o compose do [orquestrador](https://github.com/ArtemisHubApp/artemishub_orchestration): `python scripts/demo.py`. Ele sobe o frontend, o backend, os agentes, o leitor de currículo, o índice do RAG e o banco, e a interface fica em `http://localhost:5173`.
+
+- O primeiro start leva vários minutos e precisa de internet (imagens, dependências, modelo do RAG e fontes oficiais).
+- Sem as chaves do LLM e do Langfuse, salário e direitos funcionam com o rascunho padrão e a análise de currículo avisa que não consegue analisar.
+- É o plano B da apresentação. A implantação na nuvem é outra coisa e ainda não existe ([ADR-012](../adr/012-implantacao-e-pipelines-de-dados.md)).
+- Testado no macOS com processador ARM; Windows e Linux ainda não foram testados.
+
 !!! info "Integração contínua"
     O CI roda **Ruff** e **pytest** em Python 3.11, 3.12 e 3.13 a cada push.

@@ -104,7 +104,7 @@ sequenceDiagram
 | Tabela | Guarda |
 |---|---|
 | `usuarias` | nome (primeiro nome ou apelido), e-mail, hash da senha (argon2) e data do consentimento |
-| `conversas` | dona, título, lembrança (intenção, ocupação e UF) e a trava de pergunta em andamento |
+| `conversas` | dona, título, lembrança (intenção, ocupação e UF; com a lembrança estendida, também a pergunta pendente e o salário informado) e a trava de pergunta em andamento |
 | `mensagens` | texto, quem escreveu, ligação entre pergunta e resposta, e se a resposta foi aprovada ou bloqueada |
 | `curriculos` | um por usuária: o texto conferido e mascarado, como foi lido e com qual modelo |
 
@@ -121,7 +121,7 @@ sequenceDiagram
 - Só a mesma conversa e até 3 trocas, todas aprovadas pela Validação. Bloqueios, abstenções, perguntas fora de escopo e erros aparecem no histórico, mas não voltam ao LLM.
 - Hoje os agentes recebem as trocas e **ainda não as usam**: a continuidade vem só da lembrança. Quando usarem, vão retirar limites, fontes e citações das respostas antigas e passar as perguntas de novo pelo guardrail.
 - O histórico é dado, nunca instrução. Os números só podem vir da consulta atual.
-- Nenhum e-mail nem id da usuária vai para os agentes; a lembrança não guarda sexo, raça nem salário.
+- Nenhum e-mail nem id da usuária vai para os agentes; a lembrança não guarda sexo nem raça. Ela passa a poder guardar o salário que a usuária informou e a pergunta pendente (`cargo` ou `cargo_uf`), até a conversa ser apagada, e isso só vale com `ARTEMIS_LEMBRANCA_ESTENDIDA` ligada nos agents, porque o backend ainda recusa as duas chaves na resposta: falta o [artemishub_backend#39](https://github.com/ArtemisHubApp/artemishub_backend/issues/39) ([ADR-015](../adr/015-leitura-de-intencao-por-llm.md)). O salário lembrado não vai ao classificador nem aos logs, mas aparece no estado dos nós no Langfuse.
 - Vai um **pseudônimo** (`usuaria_ref`, HMAC do id), usado só como `user_id` no Langfuse, para acompanhar a qualidade e o uso por usuária. Pela LGPD, continua sendo dado pessoal.
 
 ## Privacidade

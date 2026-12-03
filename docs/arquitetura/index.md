@@ -5,7 +5,7 @@ codigo: "github.com/ArtemisHubApp"
 
 # Arquitetura
 
-O [protótipo multiagente](multiagentes.md) roda no terminal com LangGraph. O Orquestrador encaminha a pergunta para Pesquisa e/ou Análise. A Pesquisa recupera trechos de fontes públicas, a Análise reúne os dados da RAIS e as evidências em um rascunho, e a Validação verifica citações e valores antes de o Orquestrador formatar a resposta.
+O [protótipo multiagente](multiagentes.md) roda no terminal com LangGraph. Um classificador (LLM, com regras de reserva) lê a pergunta e o Orquestrador, em código, a encaminha para Pesquisa e/ou Análise. A Pesquisa recupera trechos de fontes públicas, a Análise reúne os dados da RAIS e as evidências em um rascunho, e a Validação verifica citações e valores antes de o Orquestrador formatar a resposta.
 
 Também é possível executar separadamente a [consulta ao RAG](../rag/consulta.md) e a [consulta salarial da RAIS](consulta-salarial.md). Para rodar a demonstração ou conversar com o protótipo, siga o [guia de reprodução](../guias/reproduzir.md#prototipo-multiagente).
 
@@ -20,7 +20,7 @@ flowchart LR
     BE -.-> AG
     AG --> RAG[artemishub_rag<br/>Base de conhecimento]
     AG --> LLM[(LLM<br/>provedor configurável)]
-    AG -. se o principal falhar .-> RES[(LLM reserva<br/>planejado)]
+    AG -. se o principal falhar .-> RES[(LLM reserva<br/>opcional)]
     AG --> RAIS[(RAIS STEM 2025)]
     AG -. traces .-> LF[[Langfuse]]
     RAG --> SRC[(Fontes públicas<br/>CLT, legislação, dados)]

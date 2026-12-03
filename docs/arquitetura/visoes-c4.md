@@ -31,7 +31,7 @@ flowchart LR
     G[GitHub + DagsHub<br/>código, CI, dados]:::ext
 
     U -- "pergunta, envia currículo · HTTPS" --> A
-    A -- "síntese e revisão · HTTPS" --> LLM
+    A -- "síntese e leitura da intenção · HTTPS" --> LLM
     A -. "traces" .-> LF
     A -. "coleta mensal" .-> F
     A -. "coleta anual" .-> R
@@ -86,7 +86,7 @@ flowchart LR
 | Frontend PWA | Cadastro com consentimento, login, conversas e Minha conta. Cliente tipado gerado do `openapi.json`. O service worker nunca guarda respostas de `/api` | ADR-001, ADR-010, ADR-012 |
 | gateway | Entrega o build do frontend e repassa `/api`, tirando o prefixo. Mantém a mesma origem que o cookie `SameSite=Strict` exige | ADR-001, ADR-012 |
 | backend | Contas, sessão, conversas e chamada aos agents. Recebe o currículo, manda os bytes ao leitor, aplica a máscara obrigatória e guarda só o texto | ADR-001, ADR-010 |
-| agents | Orquestrador, Pesquisa, Análise e Validação. Índice do RAG e tabelas da RAIS somente leitura, dentro da imagem | ADR-002, ADR-011, ADR-012 |
+| agents | Orquestrador (com o classificador de intenção), Pesquisa, Análise e Validação. Índice do RAG e tabelas da RAIS somente leitura, dentro da imagem | ADR-002, ADR-011, ADR-012, ADR-015 |
 | leitor | Lê o currículo em PDF ou foto na CPU, com modelo aberto. Isolado, porque é quem abre arquivos de terceiros | [desenho do currículo](https://github.com/ArtemisHubApp/artemishub_backend/blob/claude/pensive-franklin-ggl64a/docs/superpowers/specs/2026-11-26-curriculo-design.md) |
 | Postgres | Único lugar com dados pessoais. O arquivo do currículo nunca chega aqui, só o texto conferido e mascarado | ADR-001 |
 
@@ -199,7 +199,10 @@ sequenceDiagram
     G->>B: repassa /api (mesma origem)
     B->>P: confere a sessão e grava a pergunta
     B->>A: POST responder v1 · token de serviço
-    A->>A: guardrail e intenção (código)
+    A->>A: guardrail (código)
+    A->>L: leitura da intenção (classificador; reserva por regras)
+    L-->>A: JSON fechado, validado em código
+    A->>A: destino por tabela em código
     A->>A: Pesquisa ∥ Análise: RAG local e RAIS
     A->>L: síntese (1 chamada)
     L-->>A: rascunho com [FONTE N]
@@ -216,7 +219,7 @@ sequenceDiagram
 |---|--:|
 | Rede, gateway e backend | 0,2 s |
 | Postgres (2 escritas) | 0,1 s |
-| Guardrail e intenção | 0,05 s |
+| Guardrail e destino | 0,05 s |
 | Recuperação (MiniLM + BM25) | 0,3 s |
 | Consulta à RAIS | 0,05 s |
 | LLM: síntese | 5 s |
@@ -224,7 +227,7 @@ sequenceDiagram
 | Folga: 2ª chamada se a Validação reprovar | 4,2 s |
 | **Total** | **10 s** |
 
-Hoje o backend espera até 60 s pelos agents, sem streaming. O cold start dos agents (de 20 a 40 s) sozinho estoura a meta, por isso o ADR-012 prevê uma réplica mínima nas janelas de uso.
+A leitura da intenção por LLM (nó `classificar`, limite de 8 s, ainda não medida) fica **fora** desse orçamento e soma uma chamada ao LLM por pergunta quando a chave `INTENCAO_LLM` está ligada; com ela desligada (padrão), a leitura é por regras e custa o que está na linha do guardrail. Hoje o backend espera até 60 s pelos agents, sem streaming. O cold start dos agents (de 20 a 40 s) sozinho estoura a meta, por isso o ADR-012 prevê uma réplica mínima nas janelas de uso.
 
 ## 6. Contratos de dados
 
@@ -237,7 +240,7 @@ Cada fronteira entre repositórios tem um contrato escrito, que deve ser validad
 | backend → leitor | `contratos/leitor.v1.schema.json` | — | testado nos dois lados (backend#36, agents#72) |
 | `dag_rais` → agents | tabelas parquet da RAIS | ninguém | schema validado antes do `dvc push` e no startup ([agents#64](https://github.com/ArtemisHubApp/artemishub_agents/issues/64)) |
 | `dag_rag` → agents | índice do ChromaDB + manifesto (modelo, revisão, hash) | agents | schema do manifesto, versionado com o índice |
-| agents → LLM | prompts versionados no Langfuse; saída em texto com `[FONTE N]` | Validação | saída estruturada para a Validação conferir campos |
+| agents → LLM | prompts versionados no Langfuse; saída em texto com `[FONTE N]` (síntese) e JSON fechado (intenção, [ADR-015](../adr/015-leitura-de-intencao-por-llm.md)) | Validação (síntese); esquema no código (intenção) | saída estruturada para a Validação conferir campos |
 
 ## 7. Lacunas conhecidas
 

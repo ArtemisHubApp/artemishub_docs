@@ -39,11 +39,17 @@ flowchart TB
     DIR --> RAG[(artemishub_rag<br/>Chroma + BM25)]
     SIN --> LLM[(LLM<br/>provedor configurável)]
     CLA -. "só com INTENCAO_LLM · classifica, não decide" .-> LLM
-    SIN -. se o principal falhar .-> RES[(LLM reserva<br/>planejado)]
+    SIN -. se o principal falhar .-> RES[(LLM reserva<br/>opcional)]
     GRAFO -. traces .-> LF[[Langfuse]]
 ```
 
-O provedor de LLM é escolhido no `.env` (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`), entre as APIs compatíveis com a da OpenAI; até agora só o Gemini foi testado. O LLM reserva ainda não existe: hoje, se o LLM falha, a Análise usa um rascunho padrão, sem LLM ([artemishub_agents#60](https://github.com/ArtemisHubApp/artemishub_agents/issues/60)).
+O provedor de LLM é escolhido no `.env` (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`), entre as APIs compatíveis com a da OpenAI; até agora só o Gemini foi testado. O LLM reserva é opcional e vem desligado ([artemishub_agents#60](https://github.com/ArtemisHubApp/artemishub_agents/issues/60)). Com `LLM_RESERVA_API_KEY`, `LLM_RESERVA_BASE_URL` e `LLM_RESERVA_MODEL` (as três; sem alguma, não há reserva) e, se quiser, `LLM_RESERVA_TIMEOUT_S` (padrão 10, máximo 30), o redator e o analista de currículo seguem a cadeia principal → reserva → rascunho padrão (no currículo, a última etapa é a mensagem de "indisponível"). Qualquer erro do provedor principal (limite de uso, timeout, 5xx, conexão, chave inválida) aciona a reserva, e a resposta dela passa pela mesma Validação. O provedor da reserva precisa ter API de chat compatível com a da OpenAI e, para o analista, modo JSON. O classificador de intenção não tem reserva de LLM: a reserva dele são as regras.
+
+!!! warning "Privacidade"
+    Com a reserva ligada, o texto da pergunta e, no analista, o texto do currículo (já mascarado) também chegam ao provedor da reserva. Antes de ligar em produção, ele precisa constar no texto de consentimento e no ADR de LGPD.
+
+!!! info "Orçamento de tempo"
+    Por tentativa do redator, até 20 s no principal + 10 s na reserva = 30 s. Com os 8 s do classificador, o caminho "principal e reserva falham, rascunho padrão" leva cerca de 38 s. Mas se a Validação reprova um rascunho e o redator tenta de novo, o pior caso é 8 + 30 + 30 = 68 s, acima dos 60 s do backend (que desiste e mostra "indisponível"; antes da reserva o pior caso era 48 s). No analista, o pior caso é 20 + 10 = 30 s por pedido. O timeout vale por fase da conexão, não pelo pedido inteiro, então os números são nominais.
 
 O nó `classificar` é novo ([ADR-015](../adr/015-leitura-de-intencao-por-llm.md), proposto) e a chave `INTENCAO_LLM` vem desligada por padrão: sem ela, a leitura é por regras, como na demonstração de 20/11, que roda pela linha de comando, sem frontend nem backend. Nas próximas semanas, o Orquestrador passa a despachar também para **Perfil**, **Oportunidades**, **Plano** e **Negociação** (subgrafo multi-turno), que usam o parser de CV, o catálogo de oportunidades e o Postgres (perfil e plano; onde guardar o estado da negociação entre turnos está em decisão, ver a seção abaixo). Pesquisa e Análise (dados) rodam em paralelo no mesmo passo do grafo.
 

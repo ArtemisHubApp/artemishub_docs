@@ -20,7 +20,7 @@ flowchart LR
     BE -.-> AG
     AG --> RAG[artemishub_rag<br/>Base de conhecimento]
     AG --> LLM[(LLM<br/>provedor configurável)]
-    AG -. se o principal falhar .-> RES[(LLM reserva<br/>planejado)]
+    AG -. se o principal falhar .-> RES[(LLM reserva<br/>opcional)]
     AG --> RAIS[(RAIS STEM 2025)]
     AG -. traces .-> LF[[Langfuse]]
     RAG --> SRC[(Fontes públicas<br/>CLT, legislação, dados)]

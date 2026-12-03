@@ -31,7 +31,7 @@ O onboarding também tem uma tela extra, opcional, para a Artemis medir quem alc
 - Opcionais, numa tabela própria, **fora do perfil**, com a versão e a data do consentimento. Sem consentimento, nada é gravado; versão diferente da vigente recebe 409 e a tela pede a autorização de novo.
 - **Nunca** vão aos agents, a logs, ao Langfuse ou a mensagens de erro, e nunca entram numa recomendação. Os módulos que falam com os agents são proibidos de importá-los (teste de imports no backend).
 - Apagar (`DELETE /v1/dados-de-impacto`, em Minha conta) é retirar o consentimento: a linha some.
-- **Consulta só agregada.** Só integrantes da equipe consultam, apenas contagens, e um grupo só aparece com **pelo menos 5 pessoas**; grupo menor entra em "outros" ou não aparece. Ainda não há rota nem relatório: quando houver, segue esta regra.
+- **Consulta só agregada.** Só integrantes da equipe consultam, apenas contagens, e um grupo só aparece com **pelo menos 5 pessoas**; grupo menor entra em "outros", que também precisa de 5 ou mais, senão é suprimido. Nada de cruzar duas dimensões (por exemplo, cor ou raça por faixa de idade) com grupos abaixo do mínimo, nem publicar totais que permitam achar um grupo suprimido por subtração. Ainda não há rota nem relatório: quando houver, segue esta regra.
 
 ### 3. Menores de idade
 

@@ -8,6 +8,7 @@ edit_uri: ""
 copyright: Grupo 11 · Residência de IA · Turma 2 · Instituto Eldorado · UnB · Brasília, 2026
 exclude_docs: |
   includes/
+  superpowers/
 
 theme:
   name: material
@@ -157,6 +158,7 @@ nav:
           - ADR-013 SemVer e releases: adr/013-semver-e-releases.md
           - ADR-014 Modelo de leitura de currículo: adr/014-modelo-de-leitura-de-curriculo.md
           - ADR-015 Leitura de intenção por LLM: adr/015-leitura-de-intencao-por-llm.md
+          - ADR-016 Perfil e dados de impacto: adr/016-perfil-e-dados-de-impacto.md
   - Avaliação:
       - avaliacao/index.md
       - Comparação LLM, CoT e RAG: avaliacao/comparacao-llm-cot-rag.md

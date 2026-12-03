@@ -24,7 +24,7 @@ flowchart TB
         CLA --> ORQ[Orquestrador<br/>destino por tabela<br/>rota em código]
         ORQ --> DIR[Pesquisa<br/>Research]
         ORQ --> DAD[Análise · dados<br/>Analysis]
-        ORQ -- "perguntar · currículo · negociação · fora de escopo" --> FMT
+        ORQ -- "perguntar · currículo · anexar_curriculo · negociação · fora de escopo" --> FMT
         DIR --> SIN[Análise · síntese<br/>única chamada ao LLM]
         DAD --> SIN
         SIN --> VAL[Validação<br/>Validation · regras]
@@ -92,7 +92,7 @@ sequenceDiagram
 
 ### Como os agentes colaboram
 
-1. **Orquestrador** recusa pergunta vazia, longa demais, fora de escopo ou com tentativa de injeção, A leitura da intenção, da ocupação, da UF e do salário vem do nó `classificar` (um LLM que só devolve um JSON fechado, validado em código; sem ele ou se falhar, as regras). O Orquestrador confere o cargo na CBO e uma função Python escolhe os agentes.
+1. **Orquestrador** recusa pergunta vazia, longa demais, fora de escopo ou com tentativa de injeção. A leitura da intenção, da ocupação, da UF e do salário vem do nó `classificar` (um LLM que só devolve um JSON fechado, validado em código; sem ele ou se falhar, as regras). O Orquestrador confere o cargo na CBO e uma função Python escolhe os agentes.
 2. **Pesquisa** e **Análise (dados)** rodam em paralelo. Cada uma escreve só no seu campo do estado: trechos com citação, e números com fonte.
 3. **Análise (síntese)** escreve o rascunho com os números já formatados, em linguagem simples. É a única chamada ao LLM; sem LLM configurado, usa um rascunho padrão.
 4. **Validação** confere se toda citação existe, se todo parágrafo tem fonte, se todo valor veio da RAIS ou da evidência e se o aviso de diferença bruta aparece. Se reprovar, a Análise refaz uma vez; na segunda falha, o sistema se abstém.
@@ -131,7 +131,7 @@ O nó `classificar` transforma a pergunta numa `leitura`: os assuntos (`salario`
 
 -   **Roteamento em código**
 
-    A intenção é lida por um classificador LLM com saída fechada (ou, na falha, por regras) e quem escolhe o próximo nó é uma função Python. O LLM só lê a pergunta (JSON fechado, validado em código, com regras de reserva) e escreve o rascunho; ele nunca decide a rota nem escreve para a usuária, e a Validação confere tudo.
+    A intenção é lida por um classificador LLM com saída fechada (ou, na falha, por regras) e quem escolhe o próximo nó é uma função Python. O LLM só lê a pergunta (JSON fechado, validado em código, com regras de reserva) e escreve o rascunho; ele nunca decide a rota nem escreve para a usuária. Nem todo campo é um conjunto fechado: o cargo só vira ocupação se estiver na CBO, mas salário e UF só passam por conferência de faixa e de conjunto, então uma injeção pode, no máximo, errar o salário ou a UF (que a lembrança herda depois), disparar a análise do currículo ou negar o serviço. O impacto fica na conversa dela, sem efeito colateral, e a Validação confere os números da resposta.
 
 -   **Conteúdo como dado**
 
@@ -166,13 +166,13 @@ O nó `classificar` transforma a pergunta numa `leitura`: os assuntos (`salario`
 |---|---|---|
 | `guardrail`, `classificar`, `orquestrador`, `pesquisa`, `analise_dados`, `analise_sintese`, `validacao`, `resposta` | chain | estado que entrou e saiu de cada nó |
 | `verificar-entrada` | guardrail | se a pergunta foi bloqueada |
-| `classificar-intencao` | evaluator e generation | só com `INTENCAO_LLM` em `sombra` ou `ligada`: modo, origem da leitura (`llm` ou `regras`) e, em `sombra`, a divergência com as regras; o salário só como booleano neste span |
+| `classificar-intencao` | evaluator e generation | só com `INTENCAO_LLM` em `sombra` ou `ligada`: modo, origem da leitura (`llm` ou `regras`) e, em `sombra`, a divergência com as regras; o evaluator guarda o salário só como booleano, mas a generation pode levar o número como o modelo o devolveu |
 | `buscar-direitos` | retriever | tema, top_k e trechos com citação |
 | `consultar-rais` | tool | família da CBO, UF e números da RAIS |
 | `redigir-rascunho` | generation | prompt, resposta, modelo e tokens |
 | `validar-rascunho` | evaluator | veredito e motivo exato da reprovação |
 
-Com a chave `INTENCAO_LLM` em `sombra` ou `ligada`, o span `classificar-intencao` (evaluator, com a generation da chamada ao LLM dentro) registra o modo, a origem da leitura e, em `sombra`, a divergência com as regras; o salário só como booleano. O prompt `artemis/intencao` também vive só no Langfuse.
+Com a chave `INTENCAO_LLM` em `sombra` ou `ligada`, o span `classificar-intencao` (evaluator, com a generation da chamada ao LLM dentro) registra o modo, a origem da leitura e, em `sombra`, a divergência com as regras; o evaluator guarda o salário só como booleano, mas a generation pode levar o número como o modelo o devolveu. O prompt `artemis/intencao` também vive só no Langfuse.
 
 Também já entraram (19/11): sessão por conversa no chat do terminal, o prompt da Análise versionado só no Langfuse (`artemis/analise-resposta`), environment e release, scores por trace (`validacao_aprovada`, `tentativas`, `abstencao`, `bloqueada`, `fora_de_escopo`) e memória da conversa só com intenção, ocupação e UF ([artemishub_agents#41](https://github.com/ArtemisHubApp/artemishub_agents/pull/41), [#46](https://github.com/ArtemisHubApp/artemishub_agents/pull/46), [#47](https://github.com/ArtemisHubApp/artemishub_agents/pull/47), [#49](https://github.com/ArtemisHubApp/artemishub_agents/pull/49)). Datasets e o `mask()` de PII entram nas próximas semanas. A Pesquisa usa o pacote `artemis_rag` no mesmo processo dos agentes ([artemishub_agents#55](https://github.com/ArtemisHubApp/artemishub_agents/pull/55)).
 

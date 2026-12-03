@@ -38,7 +38,14 @@ Um **LLM passa a ler a pergunta, mas só classifica**. Quem decide a rota contin
 
 O ADR **substitui parcialmente o ADR-011** na afirmação de que a leitura da intenção é só código. O restante do ADR-011 (o Orquestrador formata a resposta, sem agente de Comunicação) continua valendo, assim como o resto do ADR-002.
 
-O risco de injeção que sobra é o de um texto da usuária influenciar a classificação. Ele é limitado porque o LLM não escreve texto para a usuária, não escolhe o que executar e só pode devolver valores do conjunto fechado: o pior efeito é uma rota errada entre as rotas já existentes, e nenhuma delas executa instrução do texto.
+O risco de injeção que sobra é o de um texto da usuária influenciar a classificação. Nem todo campo do contrato é um conjunto fechado: `cargo` é texto livre (até 100 caracteres, sem dígito) e `salario_informado` é qualquer número entre o piso e 1.000.000. Uma injeção ou um erro do LLM pode, portanto, influenciar:
+
+- (a) um salário errado, comparado com a RAIS, mostrado no rascunho e gravado na lembrança, o que envenena os turnos seguintes daquela conversa;
+- (b) uma UF errada, que também é herdada depois;
+- (c) o assunto `curriculo` com currículo anexado, que dispara a análise do currículo (chamada ao LLM e cota);
+- (d) `outro` ou um assunto errado, que nega o serviço para a pergunta da própria usuária.
+
+O cargo só vira ocupação se for achado na CBO; salário e UF só passam por conferência de faixa e de conjunto. O impacto fica dentro da conversa dela: não há outra usuária afetada, nenhuma ferramenta com efeito colateral, e nenhum texto livre do LLM chega à resposta. A Validação ainda confere os números da resposta contra os dados da RAIS.
 
 ### Onde mora o classificador
 
@@ -95,8 +102,8 @@ Qualquer falha do classificador devolve a leitura das regras, com limite de 8 s 
 A lembrança pode guardar `salario_informado`, para a Artemis não perguntar de novo. Ele fica no `jsonb` da conversa no Postgres do backend e some com a conversa; a retenção segue a da conversa, e o ADR de LGPD sobre prazo de retenção segue em aberto. Regras:
 
 - nunca vai ao prompt do classificador, aos logs nem aos `passos`;
-- o estado dos nós do LangGraph registrado no Langfuse **leva** o valor, como já levava o salário digitado na pergunta (decisão de 24/11); o span `consultar-rais` registra só sim ou não;
-- segue para a consulta à RAIS e ao redator quando a ocupação da pergunta bate com a da lembrança; um salário na pergunta nova o substitui;
+- o estado dos nós do LangGraph registrado no Langfuse **leva** o valor, como já levava o salário digitado na pergunta (decisão de 24/11); o span `consultar-rais` registra só sim ou não, e o span `classificar-intencao` (evaluator) só um booleano, mas a generation dele pode levar o salário como número, do jeito que o modelo o devolveu;
+- segue para a consulta à RAIS e ao redator quando a ocupação da pergunta bate com a da lembrança ou quando a resposta é ao que foi perguntado (pergunta pendente); um salário na pergunta nova o substitui;
 - a lembrança continua sem sexo, raça ou origem.
 
 ### Negociação: o gancho

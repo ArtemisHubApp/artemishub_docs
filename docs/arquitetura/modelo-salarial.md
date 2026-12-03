@@ -5,11 +5,11 @@ codigo: "github.com/ArtemisHubApp/artemishub_agents"
 
 # Modelo salarial
 
-Esta página descreve a proposta de um modelo preditivo. Para consultar as estatísticas disponíveis hoje, veja a [consulta salarial da RAIS](consulta-salarial.md).
+Esta página descreve o modelo salarial do Artemis, implementado no `artemishub_agents` (issue #4, em três partes: #51, #52 e #53). A decisão técnica está no [ADR-015](../adr/015-modelo-salarial.md). Para as estatísticas agregadas da RAIS, veja a [consulta salarial](consulta-salarial.md).
 
-A proposta usa uma regressão treinada na RAIS. O problema é que o salário histórico já carrega a diferença de gênero e raça. Um modelo treinado nele, do jeito que ele é, aprende a pagar menos às mulheres. Tirar sexo e raça das variáveis não resolve: a diferença continua chegando ao modelo pela ocupação, pelo setor e pela jornada, só que sem aparecer.
+O modelo é uma regressão treinada na RAIS STEM 2025. O problema é que o salário histórico já carrega a diferença de gênero e raça. Um modelo treinado nele, do jeito que ele é, aprende a pagar menos às mulheres. Tirar sexo e raça das variáveis não resolve: a diferença continua chegando ao modelo pela ocupação, pelo setor e pela jornada, só que sem aparecer.
 
-A proposta é incluir sexo e raça no treino para separar o efeito deles do efeito do perfil, e fixá-los num grupo de referência na hora de prever. É a lógica da decomposição de Oaxaca-Blinder, usada na economia do trabalho para medir diferença salarial.
+Por isso, sexo e raça entram no treino para separar o efeito deles do efeito do perfil, e fixá-los num grupo de referência na hora de prever. É a lógica da decomposição de Oaxaca-Blinder, usada na economia do trabalho para medir diferença salarial.
 
 ```text
 log(salário_hora) = f(CBO, UF, escolaridade, tempo_emprego, setor, porte) + g(sexo, raça | perfil) + ε
@@ -19,15 +19,13 @@ faixa_referência = quantis de f + g(grupo de referência)  → o que o mercado 
 diferença        = faixa_referência − faixa_mercado       → diferença por CBO e UF, não só a média nacional
 ```
 
-!!! example "Exemplo ilustrativo · Product Designer · SP · R$ mil por mês (base 40 h)"
+!!! example "Exemplo real · Analista de desenvolvimento de sistemas · DF · superior completo · 2 anos de experiência · R$ mil por mês (base 40 h, set/2026)"
     | Faixa | P25 | P50 | P75 |
     |---|---|---|---|
-    | Mercado atual | 7,2 | 8,4 | 9,8 |
-    | Referência sem a diferença | 8,3 | 9,6 | 11,2 |
+    | Referência: homens brancos com o mesmo perfil | 4,0 | 6,0 | 8,3 |
+    | Mercado: mulheres com o mesmo perfil | 3,6 | 5,4 | 7,6 |
 
-    Salário informado: **8,3**, ou seja, **14% abaixo** da mediana de referência.
-
-    Números inventados para mostrar o formato da tela Salário. A implementação prevista calculará as faixas com dados da RAIS.
+    A referência passa o mercado em **11,5%** no meio da faixa. Com 10 anos de experiência, a diferença sobe para **15,8%**. Saída de `estimar_faixa` em 03/12/2026, com a RAIS 2025 corrigida pelo IPCA.
 
 ## Decisões
 
@@ -49,9 +47,9 @@ diferença        = faixa_referência − faixa_mercado       → diferença por
 
     MAE, MAPE, cobertura e equidade do erro são medidos prevendo com o sexo e a raça verdadeiros, contra o baseline de mediana por CBO e UF. A faixa de referência é derivada e "erra para cima" com mulheres de propósito, então não entra nessas métricas.
 
--   **Grupo de referência é decisão do grupo**
+-   **Grupo de referência: homens brancos**
 
-    Fixar só o sexo deixa a diferença por raça na conta, e as mulheres negras têm a maior diferença. As opções são homens de todas as raças ou homens brancos. A escolha deve ser registrada no PDR.
+    Decisão do grupo em 03/12/2026, a partir da RAIS 2025: com o mesmo perfil, homens pardos ganham 4,6% e pretos 6,1% menos que os brancos, e mulheres de 6,7% (amarelas) a 14,6% (pretas) menos. Homens amarelos ganham 1,6% a mais, mas são 41 vezes menos; o homem branco é o maior grupo e está praticamente empatado com o topo. A escolha fica em `config/modelo_salarial.toml`.
 
 -   **A referência é um piso**
 
@@ -59,16 +57,20 @@ diferença        = faixa_referência − faixa_mercado       → diferença por
 
 </div>
 
-!!! warning "Pendente"
-    O grupo de referência (homens de todas as raças ou homens brancos) ainda não foi escolhido.
+!!! note "O que a usuária vê"
+    A tela mostra a faixa de referência como **faixa para negociar**. A faixa de mercado, a diferença e a diferença bruta por raça ficam em "ver detalhes" (decisão do grupo em 03/12/2026), para informar sem desmotivar. Como a raça da usuária não é perguntada, a faixa de mercado é a das mulheres de todas as raças, e a diferença por raça aparece à parte, agregada por família da CBO e região.
 
-## Preparo da RAIS
+## Como foi feito
 
-1. Filtrar CBOs de STEM e remover vínculos abandonados (dados de 2024 em diante) e jornadas zeradas.
-2. Calcular salário por hora e corrigir pelo IPCA para o mês de referência exibido na tela.
-3. Treinar f + g com sexo e raça, interações com CBO e UF, e validar por ano (treina em um ano, testa no seguinte).
-4. Registrar dados (DVC), parâmetros, métricas por grupo e o grupo de referência no MLflow.
-5. Expor como ferramenta `estimar_faixa(cbo, uf, escolaridade, experiencia)`, que devolve as duas faixas, a fonte, o ano da RAIS e os limites. O agente Salarial só explica esses números.
+1. **Preparo (#51):** RAIS STEM 2025 (2,48 milhões de vínculos), sem jornada abaixo de 10 h, jornada ausente preenchida com a típica da CBO × UF do treino, salário por hora e experiência potencial (idade − anos de estudo − 6). Divisão 70/10/20 dentro de 2025: **não há validação por ano**, porque só existe a RAIS 2025.
+2. **Modelo (#52):** regressão quantílica com o HistGradientBoosting do scikit-learn (P10 a P90) e calibração conformal por sexo × raça. Escolhido depois de comparar cerca de 35 famílias de modelos com o LazyPredict.
+3. **Resultado:** erro médio de R$ 2.516 contra R$ 3.607 do baseline (mediana da CBO × UF), **30,2% menor**; a faixa de 80% acerta 79,8% no teste. O erro de mulheres pretas caiu de 72,2% para 35,8% do salário.
+4. **Experimentos** no MLflow (parâmetros, métricas por grupo, margens da calibração e versão dos dados pelo md5 do DVC).
+5. **Ferramenta (#53):** `estimar_faixa(cbo, uf, escolaridade, experiencia_anos, horas_semanais, ...)`, sem sexo, raça ou idade. Devolve as duas faixas (P25–P75), a diferença, a diferença bruta por raça, o mês do IPCA, a fonte e os avisos. O agente Salarial só explica esses números (integração na #54).
+
+Os valores saem corrigidos pelo IPCA do mês de referência (tabela 1737 do SIDRA/IBGE) sobre a média de 2025, ano da RAIS.
+
+Detalhes, tabelas e comandos: [`docs/modelo_salarial.md`](https://github.com/ArtemisHubApp/artemishub_agents/blob/staging/docs/modelo_salarial.md) no `artemishub_agents`.
 
 O agente de Análise já usa `src.salarios.consultar` do `artemishub_agents` para consultar medianas, P25 e P75 por família da CBO × UF × sexo da RAIS STEM 2025, com recortes de pelo menos 30 vínculos.
 

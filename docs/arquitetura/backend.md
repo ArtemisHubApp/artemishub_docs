@@ -63,6 +63,7 @@ O banco não fica preso enquanto os agentes respondem. Se a trava passar de 60 s
 | Conversas | `GET`, `POST` e `DELETE /v1/conversas` (lista paginada, criar, apagar todas), `GET` e `DELETE /v1/conversas/{id}` |
 | Perguntas | `POST /v1/conversas/{id}/mensagens` |
 | Currículo | `POST /v1/curriculo/leitura`, `PUT`, `GET` e `DELETE /v1/curriculo`, `PATCH /v1/conversas/{id}` |
+| Perfil (onboarding) | `GET`, `PUT` e `DELETE /v1/perfil`; `GET`, `PUT` e `DELETE /v1/dados-de-impacto` |
 | Saúde | `GET /health` |
 
 A referência completa fica no README e no [OpenAPI](https://github.com/ArtemisHubApp/artemishub_backend/blob/main/contratos/openapi.json) do repositório.
@@ -99,6 +100,16 @@ sequenceDiagram
 - Guardar e confirmar competências na tela ainda não existe ([artemishub_agents#10](https://github.com/ArtemisHubApp/artemishub_agents/issues/10)).
 - O leitor ocupado ou fora do ar responde 503; arquivo ilegível ou de outro tipo, 415; grande demais, 413.
 
+## Perfil e dados de impacto
+
+O onboarding ([artemishub_frontend#23](https://github.com/ArtemisHubApp/artemishub_frontend/issues/23)) grava o **perfil** da usuária em `perfis`: códigos fechados, validados no domínio e por `CHECK` no banco ([ADR-016](../adr/016-perfil-e-dados-de-impacto.md)).
+
+- `GET /v1/perfil` nunca dá 404: sem perfil, volta tudo vazio e `onboarding: null` (o frontend abre o fluxo).
+- O estado do onboarding só avança (nulo → `dispensado` → `concluido`). Apagar o perfil em Minha conta limpa as respostas e mantém `concluido`.
+- O perfil ainda não vai para os agents; isso é a segunda entrega da [artemishub_backend#40](https://github.com/ArtemisHubApp/artemishub_backend/issues/40).
+
+Os **dados de impacto** (faixa de idade, cor ou raça, gênero) são opcionais e ficam em outra tabela, com consentimento próprio e versionado. Não vão aos agents, a logs nem ao Langfuse; servem só para estatísticas agregadas, com pelo menos 5 pessoas por grupo. Se o texto do consentimento mudar, o envio com a versão antiga recebe 409 e a tela pede a autorização de novo. Detalhes no [desenho do backend](https://github.com/ArtemisHubApp/artemishub_backend/blob/staging/docs/superpowers/specs/2026-12-03-perfil-e-dados-de-impacto-design.md).
+
 ## Dados
 
 | Tabela | Guarda |
@@ -107,6 +118,8 @@ sequenceDiagram
 | `conversas` | dona, título, lembrança (intenção, ocupação e UF; com a lembrança estendida, também a pergunta pendente e o salário informado) e a trava de pergunta em andamento |
 | `mensagens` | texto, quem escreveu, ligação entre pergunta e resposta, e se a resposta foi aprovada ou bloqueada |
 | `curriculos` | um por usuária: o texto conferido e mascarado, como foi lido e com qual modelo |
+| `perfis` | um por usuária: situação, formação, até 3 áreas, cargo, experiência, estado, o que ela quer primeiro e se já viu o onboarding |
+| `dados_de_impacto` | opcional, um por usuária: faixa de idade, cor ou raça e gênero, com a versão e a data do consentimento |
 
 ## Sessão e segurança
 
@@ -132,6 +145,7 @@ sequenceDiagram
 - O texto das perguntas vai para o provedor de LLM (hoje, o Gemini). O Langfuse recebe as perguntas, as respostas, informações tiradas delas (como ocupação e estado), o identificador da conversa e o pseudônimo, sem o e-mail. Os registros no Langfuse permanecem depois da exclusão.
 - O currículo é guardado só como texto, sem e-mail, telefone, CPF e CEP; nome e endereço saem se ela escolher. Quem já tinha conta não aceitou a frase do consentimento sobre currículo.
 - O texto do consentimento é provisório; o prazo de retenção e a justificativa dependem do ADR de LGPD.
+- Idade, cor ou raça e gênero só entram pela tela extra do onboarding, com consentimento próprio, fora do perfil e longe da IA; ela apaga em Minha conta ([ADR-016](../adr/016-perfil-e-dados-de-impacto.md)).
 
 ## Como rodar
 

@@ -16,11 +16,14 @@ A interface fala só com a API do [backend](backend.md). Nunca chama os agentes 
 |---|---|---|
 | Entrar e Criar conta | e-mail, senha, como a usuária quer ser chamada e aceite do Aviso de Privacidade | pronta |
 | Aviso de Privacidade | pública, com o texto que vem da API | pronta |
+| Boas-vindas (`/boas-vindas`) | onboarding em passos curtos para conhecer a usuária, com tela extra opcional de dados de impacto | em construção |
 | Início (aba Meus Alvos) | saudação com o nome e atalho para o Oráculo | pronta |
+| Salários & Mercado (`/mercado`) | faixa salarial da RAIS por cargo e estado, com o salário dela comparado no próprio navegador | pronta |
 | Oráculo de Carreira | conversa com a Artemis, com espera e falhas tratadas, e histórico das conversas | pronta |
 | Minha conta | nome (com edição), e-mail e sair | pronta |
 | Apagar conversas e conta | em Minha conta | em construção |
-| Rede, Academia, Mercado | abas visíveis, marcadas como "em breve" | futuras |
+| Rede Artemis (`/rede`) | feed com filtros por tema e salvas, busca no texto, nova publicação com imagem opcional, curtidas, comentários e exclusão | pronta |
+| Academia | aba visível, marcada como "em breve" | futura |
 
 ## Camadas
 
@@ -45,6 +48,42 @@ Cores iguais às deste site, fontes DM Sans e DM Serif Display servidas pela pr�
 ## Currículo no chat
 
 Enviar o currículo é opcional ([artemishub_frontend#17](https://github.com/ArtemisHubApp/artemishub_frontend/issues/17)). A usuária anexa um PDF ou uma foto no Oráculo, confere e corrige o texto lido, escolhe o que retirar e guarda. O currículo guardado vem ligado nas conversas novas; ela pode desligar em cada conversa, e ver, trocar ou apagar em Minha conta. O arquivo não é guardado. E-mail, telefone, CPF e CEP são retirados quando reconhecidos.
+
+## Onboarding
+
+Na primeira entrada depois do login, a usuária vê o onboarding em `/boas-vindas` ([artemishub_frontend#23](https://github.com/ArtemisHubApp/artemishub_frontend/issues/23)): passos de uma pergunta, com "Por que perguntamos:" em cada um e uma barra de progresso em forma de flecha até o alvo. As respostas viram o perfil no backend ([ADR-016](../adr/016-perfil-e-dados-de-impacto.md)).
+
+- **Terminar depois:** o fluxo fecha e não abre sozinho de novo; o Início mostra um cartão para retomar de onde parou.
+- **Tela extra, opcional:** faixa de idade, cor ou raça e gênero, só com a autorização marcada. Fica separada do perfil e nunca vai para a IA.
+- **Minha conta:** mostra as respostas, permite editar ou apagar o perfil, e mostra se os dados de impacto estão compartilhados, com opção de retirar.
+- **Celular primeiro:** uma coluna até 1023 px, com o botão de avançar fixo no rodapé (respeitando a área segura do aparelho); duas colunas a partir de 1024 px. Opções são `radio` e `checkbox` nativos, com alvo de toque de 44 px.
+
+Desenho completo no [repositório do frontend](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-03-onboarding-design.md).
+
+## Salários & Mercado
+
+A aba Salários & Mercado ([artemishub_frontend#25](https://github.com/ArtemisHubApp/artemishub_frontend/issues/25)) mostra quanto o mercado paga por cargo e estado, com os dados da RAIS 2025 que os agentes já usam no chat.
+
+- **O que comparar:** o cargo é buscado na CBO, com tolerância a erro de digitação, e o estado vem do perfil do onboarding. A primeira ocupação encontrada para o cargo do perfil já vem escolhida.
+- **Faixa de mercado:** 25º percentil, mediana e 75º percentil do salário bruto, com a fonte. Só aparece recorte com pelo menos 30 vínculos; quando o estado tem poucos, a tela usa o Brasil todo e avisa.
+- **Seu salário (opcional):** a usuária digita o salário e vê onde ele cai na faixa e a distância até a mediana. **O número nunca sai do navegador:** a comparação é feita na tela, e a API nem aceita um parâmetro de salário.
+- **Negocie com dados:** três passos e um atalho para treinar a negociação no Oráculo.
+- **Mulheres e homens neste recorte:** as duas medianas e a diferença bruta, com o aviso de que ela não controla outros fatores.
+
+A faixa por experiência fica para depois: ela vem do modelo salarial, ainda em construção ([artemishub_frontend#27](https://github.com/ArtemisHubApp/artemishub_frontend/issues/27)). Desenho completo no [repositório do frontend](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-04-salarios-e-mercado-design.md).
+
+## Rede Artemis
+
+A aba Rede Artemis ([artemishub_frontend#29](https://github.com/ArtemisHubApp/artemishub_frontend/issues/29)) é o espaço de troca entre as usuárias.
+
+- **Feed:** filtros Para você, Carreira, Trocas, Mentoria e Salvas, guardados na URL (`?tema=`, `?salvas=1`), e "Carregar mais" no fim.
+- **Busca:** fica abaixo do texto de abertura e procura no texto das publicações. Vai para a URL (`?busca=`) 300 ms depois da última tecla, combina com o filtro e continua ao trocar de filtro.
+- **Criar:** o botão "Criar publicação" abre o formulário num modal, com o feed ao fundo. No celular, o botão vira um "+" ao lado da busca e o formulário abre numa folha que cobre a tela, com "Publicar" preso embaixo. Se o feed está filtrado por um tema, esse tema já vem marcado. Esc e o clique no fundo perguntam antes de descartar o que foi escrito. Ao publicar, um toast diz "Publicação feita." e some sozinho. O formulário confere a imagem antes de enviar (PNG, JPG ou WebP até 5 MB) e avisa o que as outras vão ver: o apelido e a área.
+- **Lateral:** "Um espaço de confiança, feito por nós", com os combinados da Rede (entre eles, não citar colegas, chefias ou empresas pelo nome), e o aviso de mentoras e círculos, que ainda vêm.
+- **Curtir e salvar** mudam na hora e voltam ao estado anterior se a chamada falhar. Publicar, comentar e excluir esperam a resposta.
+- O texto da usuária é sempre mostrado como texto, nunca como HTML.
+
+Camadas: regras em `dominio/rede.ts`; `PortaRede`, `useFeed` e `useComentarios` em `aplicacao/rede/`; `adaptadores/redeHttp.ts`; componentes em `ui/rede/`. Desenho completo no [repositório do frontend](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-04-rede-artemis-design.md).
 
 ## Aplicativo instalável
 

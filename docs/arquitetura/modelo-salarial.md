@@ -43,7 +43,7 @@ diferença        = faixa_referência − faixa_mercado       → diferença por
 
 -   **Faixa calibrada, não número único**
 
-    Regressão por quantis (HistGradientBoosting do scikit-learn, P10 a P90; ver [ADR-015](../adr/015-modelo-salarial.md)) e conformal prediction para garantir a cobertura de 80% do PDR. Calibrando separado por sexo × raça, a cobertura fica igual entre os grupos, o que atende a meta de no máximo 5 pontos percentuais de diferença no erro.
+    Regressão por quantis (HistGradientBoosting do scikit-learn, P10 a P90; ver [ADR-017](../adr/017-modelo-salarial.md)) e conformal prediction para garantir a cobertura de 80% do PDR. Calibrando separado por sexo × raça, a cobertura fica igual entre os grupos, o que atende a meta de no máximo 5 pontos percentuais de diferença no erro.
 
 -   **Avaliar no modo factual**
 

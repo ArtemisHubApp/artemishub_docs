@@ -2,10 +2,10 @@
 origem: "Spec do modelo de faixa salarial (artemishub_agents, docs/superpowers/specs/2026-11-22-modelo-faixa-salarial-design.md)"
 ---
 
-# ADR-015: modelo de faixa salarial
+# ADR-017: modelo de faixa salarial
 
 - **Status:** proposto (aguardando aprovação do time)
-- **Data:** 03/12/2026 (revisado no mesmo dia: HistGradientBoosting no lugar do LightGBM)
+- **Data:** 03/12/2026 (revisado no mesmo dia: HistGradientBoosting no lugar do LightGBM; renumerado de 015 para 017 em 04/12, porque o 015 e o 016 entraram antes)
 - **Issues:** [artemishub_agents#4](https://github.com/ArtemisHubApp/artemishub_agents/issues/4) (partes [#51](https://github.com/ArtemisHubApp/artemishub_agents/issues/51), [#52](https://github.com/ArtemisHubApp/artemishub_agents/issues/52) e [#53](https://github.com/ArtemisHubApp/artemishub_agents/issues/53)), relacionadas a [#5](https://github.com/ArtemisHubApp/artemishub_agents/issues/5) e [#54](https://github.com/ArtemisHubApp/artemishub_agents/issues/54)
 
 ## Contexto
@@ -34,4 +34,5 @@ A Artemis precisa dar à usuária uma faixa salarial de referência para o perfi
 - **Sem validação ano a ano:** só há a RAIS 2025. Treino e teste são divisões dentro do mesmo ano.
 - A experiência potencial superestima a real de quem teve pausas na carreira, mais comuns entre mulheres; parte disso pode cair no efeito de sexo.
 - O modelo treinado vira um artefato que precisa chegar à imagem dos `agents`. Pelo [ADR-012](012-implantacao-e-pipelines-de-dados.md), isso passa pelo DVC/DagsHub e por uma `dag_salarial`; responde à pergunta em aberto do ADR-012 sobre qual modelo salarial usar.
+- **Cadeia de confiança:** o pacote é salvo com `joblib` (pickle), e `joblib.load` executa código do arquivo. Por isso o pacote só pode vir do nosso remote DVC no DagsHub, que passa a fazer parte da cadeia de confiança: quem tem escrita nele consegue rodar código nos `agents`. Nunca carregar um pacote de outra origem.
 - Se der no-go, o PR da #52 é mergeado mesmo assim, com os experimentos registrados, e o time decide antes da #53.

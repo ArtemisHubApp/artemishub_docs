@@ -54,6 +54,16 @@ O PWA usa `vite-plugin-pwa`. O service worker guarda só o shell e os assets, nu
 
 O currículo enviado (PDF ou foto) **nunca é gravado**: passa só pela memória do backend e do leitor, e só o texto que a usuária confere fica no Postgres. Por isso a arquitetura não tem Blob Storage. Detalhes no [desenho do currículo](https://github.com/ArtemisHubApp/artemishub_backend/blob/claude/pensive-franklin-ggl64a/docs/superpowers/specs/2026-11-26-curriculo-design.md).
 
+### Preparo do Postgres
+
+Antes do primeiro deploy do `backend` (e de qualquer um que traga uma migração nova de extensão), o servidor precisa deixar a extensão `unaccent` ser criada. A busca da Rede ignora acento e maiúscula por ela (migração `0009_unaccent`, em `CREATE EXTENSION IF NOT EXISTS unaccent`).
+
+1. No Azure, inclua `UNACCENT` no parâmetro de servidor `azure.extensions`, pelo portal (Parâmetros do servidor) ou por `az postgres flexible-server parameter set --resource-group <grupo> --server-name <servidor> --name azure.extensions --value <valores atuais>,UNACCENT`. Mantenha os valores que já estavam na lista.
+2. Confira com `SHOW azure.extensions;`.
+3. Rode as migrações (`alembic upgrade head`) como parte do deploy.
+
+Sem o passo 1, a migração 0009 falha e o backend não sobe. O parâmetro é do servidor e não precisa de reinício. Se a hospedagem mudar (plano de saída do [ADR-012](../adr/012-implantacao-e-pipelines-de-dados.md): Neon ou Supabase), nada muda: os dois já trazem a extensão.
+
 ## Stack
 
 | Parte | Tecnologias | Situação |

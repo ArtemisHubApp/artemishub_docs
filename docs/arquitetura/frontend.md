@@ -18,10 +18,11 @@ A interface fala só com a API do [backend](backend.md). Nunca chama os agentes 
 | Aviso de Privacidade | pública, com o texto que vem da API | pronta |
 | Boas-vindas (`/boas-vindas`) | onboarding em passos curtos para conhecer a usuária, com tela extra opcional de dados de impacto | em construção |
 | Início (aba Meus Alvos) | saudação com o nome e atalho para o Oráculo | pronta |
+| Salários & Mercado (`/mercado`) | faixa salarial da RAIS por cargo e estado, com o salário dela comparado no próprio navegador | pronta |
 | Oráculo de Carreira | conversa com a Artemis, com espera e falhas tratadas, e histórico das conversas | pronta |
 | Minha conta | nome (com edição), e-mail e sair | pronta |
 | Apagar conversas e conta | em Minha conta | em construção |
-| Rede, Academia, Mercado | abas visíveis, marcadas como "em breve" | futuras |
+| Rede e Academia | abas visíveis, marcadas como "em breve" | futuras |
 
 ## Camadas
 
@@ -57,6 +58,18 @@ Na primeira entrada depois do login, a usuária vê o onboarding em `/boas-vinda
 - **Celular primeiro:** uma coluna até 1023 px, com o botão de avançar fixo no rodapé (respeitando a área segura do aparelho); duas colunas a partir de 1024 px. Opções são `radio` e `checkbox` nativos, com alvo de toque de 44 px.
 
 Desenho completo no [repositório do frontend](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-03-onboarding-design.md).
+
+## Salários & Mercado
+
+A aba Salários & Mercado ([artemishub_frontend#25](https://github.com/ArtemisHubApp/artemishub_frontend/issues/25)) mostra quanto o mercado paga por cargo e estado, com os dados da RAIS 2025 que os agentes já usam no chat.
+
+- **O que comparar:** o cargo é buscado na CBO, com tolerância a erro de digitação, e o estado vem do perfil do onboarding. A primeira ocupação encontrada para o cargo do perfil já vem escolhida.
+- **Faixa de mercado:** 25º percentil, mediana e 75º percentil do salário bruto, com a fonte. Só aparece recorte com pelo menos 30 vínculos; quando o estado tem poucos, a tela usa o Brasil todo e avisa.
+- **Seu salário (opcional):** a usuária digita o salário e vê onde ele cai na faixa e a distância até a mediana. **O número nunca sai do navegador:** a comparação é feita na tela, e a API nem aceita um parâmetro de salário.
+- **Negocie com dados:** três passos e um atalho para treinar a negociação no Oráculo.
+- **Mulheres e homens neste recorte:** as duas medianas e a diferença bruta, com o aviso de que ela não controla outros fatores.
+
+A faixa por experiência fica para depois: ela vem do modelo salarial, ainda em construção ([artemishub_frontend#27](https://github.com/ArtemisHubApp/artemishub_frontend/issues/27)). Desenho completo no [repositório do frontend](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-04-salarios-e-mercado-design.md).
 
 ## Aplicativo instalável
 

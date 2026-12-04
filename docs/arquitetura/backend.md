@@ -64,6 +64,7 @@ O banco não fica preso enquanto os agentes respondem. Se a trava passar de 60 s
 | Perguntas | `POST /v1/conversas/{id}/mensagens` |
 | Currículo | `POST /v1/curriculo/leitura`, `PUT`, `GET` e `DELETE /v1/curriculo`, `PATCH /v1/conversas/{id}` |
 | Perfil (onboarding) | `GET`, `PUT` e `DELETE /v1/perfil`; `GET`, `PUT` e `DELETE /v1/dados-de-impacto` |
+| Salários & Mercado | `GET /v1/mercado/ocupacoes` e `GET /v1/mercado/faixa`: repassam a busca de ocupações e a faixa da RAIS aos agentes; nada é gravado e o salário da usuária não passa por aqui |
 | Saúde | `GET /health` |
 
 A referência completa fica no README e no [OpenAPI](https://github.com/ArtemisHubApp/artemishub_backend/blob/main/contratos/openapi.json) do repositório.

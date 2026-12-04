@@ -19,11 +19,12 @@ A interface fala só com a API do [backend](backend.md). Nunca chama os agentes 
 | Boas-vindas (`/boas-vindas`) | onboarding em passos curtos para conhecer a usuária, com tela extra opcional de dados de impacto | em construção |
 | Início (aba Meus Alvos) | o alvo do perfil, o roadmap de três etapas com o estado guardado no backend, e os blocos de mercado, da Rede e do perfil | pronta |
 | Salários & Mercado (`/mercado`) | faixa salarial da RAIS por cargo e estado, com o salário dela comparado no próprio navegador | pronta |
+| Vagas (`/mercado/vagas`) | segunda aba de Salários & Mercado: vagas de STEM com busca, filtros, prazo, salvas e a faixa da RAIS do cargo em cada uma | em construção (dados fictícios até o backend ter a rota) |
 | Oráculo de Carreira | conversa com a Artemis, com espera e falhas tratadas, e histórico das conversas | pronta |
 | Minha conta | nome (com edição), e-mail e sair | pronta |
 | Apagar conversas e conta | em Minha conta | em construção |
 | Rede Artemis (`/rede`) | feed com filtros por tema e salvas, busca no texto, nova publicação com imagem opcional, curtidas, comentários e exclusão | pronta |
-| Academia | aba visível, marcada como "em breve" | futura |
+| Academia | aba visível, marcada como "em breve"; a tela está em [artemishub_frontend#48](https://github.com/ArtemisHubApp/artemishub_frontend/issues/48) | futura |
 
 ## Camadas
 
@@ -85,6 +86,20 @@ A aba Salários & Mercado ([artemishub_frontend#25](https://github.com/ArtemisHu
 - **Mulheres e homens neste recorte:** as duas medianas e a diferença bruta, com o aviso de que ela não controla outros fatores.
 
 A faixa por experiência fica para depois: ela vem do modelo salarial, ainda em construção ([artemishub_frontend#27](https://github.com/ArtemisHubApp/artemishub_frontend/issues/27)). Desenho completo no [repositório do frontend](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-04-salarios-e-mercado-design.md).
+
+## Vagas
+
+A aba Vagas ([artemishub_frontend#47](https://github.com/ArtemisHubApp/artemishub_frontend/issues/47)) fica dentro de Salários & Mercado: as duas são pílulas abaixo do título, e o menu continua com um item só (RF-20).
+
+- **Filtros:** busca, Estado, Modelo (remoto, híbrido, presencial), Nível, "Só afirmativas" e Salvas. No computador os filtros ficam numa linha; no celular, numa folha com a contagem dos filtros ligados. Tudo fica na URL, para voltar e compartilhar a mesma lista.
+- **Ordem:** prazo mais próximo (padrão) ou mais recentes. Vaga sem prazo aparece depois das que têm prazo; vencida vai para o fim.
+- **Prazo em texto:** "Fecha em 3 dias" (até 7 dias, em destaque), "Inscrições até 20 dez" ou "Publicada há 6 dias".
+- **Faixa do cargo:** cada vaga mostra o P25 a P75 da RAIS da família do cargo (CBO) no estado da vaga, ou no estado do perfil quando a vaga é remota. O link "Ver a faixa deste cargo" abre Salários já preenchida. Sem dado: "sem dado na RAIS".
+- **Candidatura:** sempre no site de quem anunciou, em nova aba, só com link https.
+- **Dados:** a coleta é do plano de dados (`dag_oportunidades`). O contrato da rota `GET /v1/oportunidades` e o salvar estão propostos em [artemishub_backend#4](https://github.com/ArtemisHubApp/artemishub_backend/issues/4#issuecomment-7427016158). Até lá, a tela roda com dados fictícios nos testes.
+- **Pendente com a coleta:** se "Só afirmativas" já vem ligado e se a ordem padrão continua sendo o prazo, caso a maioria das vagas venha sem prazo. As duas são constantes únicas no front.
+
+Desenho completo no [repositório do frontend](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-04-vagas-e-academia-design.md).
 
 ## Rede Artemis
 

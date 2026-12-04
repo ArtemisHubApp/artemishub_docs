@@ -78,7 +78,8 @@ A aba Rede Artemis ([artemishub_frontend#29](https://github.com/ArtemisHubApp/ar
 
 - **Feed:** filtros Para você, Carreira, Trocas, Mentoria e Salvas, guardados na URL (`?tema=`, `?salvas=1`), e "Carregar mais" no fim.
 - **Busca:** fica abaixo do texto de abertura e procura no texto das publicações. Vai para a URL (`?busca=`) 300 ms depois da última tecla, combina com o filtro e continua ao trocar de filtro.
-- **Criar:** no computador, o botão "Criar publicação" abre o formulário na página. No celular, o botão vira um "+" ao lado da busca e o formulário abre numa folha que cobre a tela, com "Publicar" preso embaixo. O formulário confere a imagem antes de enviar (PNG, JPG ou WebP até 5 MB) e avisa o que as outras vão ver: o apelido e a área.
+- **Criar:** o botão "Criar publicação" abre o formulário num modal, com o feed ao fundo. No celular, o botão vira um "+" ao lado da busca e o formulário abre numa folha que cobre a tela, com "Publicar" preso embaixo. Se o feed está filtrado por um tema, esse tema já vem marcado. Esc e o clique no fundo perguntam antes de descartar o que foi escrito. Ao publicar, um toast diz "Publicação feita." e some sozinho. O formulário confere a imagem antes de enviar (PNG, JPG ou WebP até 5 MB) e avisa o que as outras vão ver: o apelido e a área.
+- **Lateral:** "Um espaço de confiança, feito por nós", com os combinados da Rede (entre eles, não citar colegas, chefias ou empresas pelo nome), e o aviso de mentoras e círculos, que ainda vêm.
 - **Curtir e salvar** mudam na hora e voltam ao estado anterior se a chamada falhar. Publicar, comentar e excluir esperam a resposta.
 - O texto da usuária é sempre mostrado como texto, nunca como HTML.
 

@@ -65,7 +65,7 @@ O banco não fica preso enquanto os agentes respondem. Se a trava passar de 60 s
 | Currículo | `POST /v1/curriculo/leitura`, `PUT`, `GET` e `DELETE /v1/curriculo`, `PATCH /v1/conversas/{id}` |
 | Perfil (onboarding) | `GET`, `PUT` e `DELETE /v1/perfil`; `GET`, `PUT` e `DELETE /v1/dados-de-impacto` |
 | Salários & Mercado | `GET /v1/mercado/ocupacoes` e `GET /v1/mercado/faixa`: repassam a busca de ocupações e a faixa da RAIS aos agentes; nada é gravado e o salário da usuária não passa por aqui |
-| Rede Artemis | `GET` e `POST /v1/rede/publicacoes` (feed com `tema`, `salvas`, `busca` e cursor; publicar em `multipart`), `DELETE /v1/rede/publicacoes/{id}`, `PUT` e `DELETE .../curtida` e `.../salva`, `GET` e `POST .../comentarios`, `DELETE /v1/rede/comentarios/{id}`, `GET /v1/rede/imagens/{id}` |
+| Rede Artemis | `GET` e `POST /v1/rede/publicacoes` (feed com `tema`, `salvas`, `busca` e cursor; publicar em `multipart`), `DELETE /v1/rede/publicacoes/{id}`, `PUT` e `DELETE .../curtida` e `.../salva`, `GET` e `POST .../comentarios` (até 200 por publicação; o seguinte recebe 422 `limite_de_comentarios`), `DELETE /v1/rede/comentarios/{id}`, `GET /v1/rede/imagens/{id}` |
 | Saúde | `GET /health` |
 
 A referência completa fica no README e no [OpenAPI](https://github.com/ArtemisHubApp/artemishub_backend/blob/main/contratos/openapi.json) do repositório.

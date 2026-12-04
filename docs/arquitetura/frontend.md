@@ -24,7 +24,7 @@ A interface fala só com a API do [backend](backend.md). Nunca chama os agentes 
 | Minha conta | nome (com edição), e-mail e sair | pronta |
 | Apagar conversas e conta | em Minha conta | em construção |
 | Rede Artemis (`/rede`) | feed com filtros por tema e salvas, busca no texto, nova publicação com imagem opcional, curtidas, comentários e exclusão | pronta |
-| Academia | aba visível, marcada como "em breve"; a tela está em [artemishub_frontend#48](https://github.com/ArtemisHubApp/artemishub_frontend/issues/48) | futura |
+| Academia Artemis (`/academia`) | cursos, programas, projetos e eventos para mulheres em STEM, com o que fecha em breve, filtros de tipo, preço e formato, e salvar | em construção (dados fictícios até o backend ter a rota) |
 
 ## Camadas
 
@@ -100,6 +100,16 @@ A aba Vagas ([artemishub_frontend#47](https://github.com/ArtemisHubApp/artemishu
 - **Pendente com a coleta:** se "Só afirmativas" já vem ligado e se a ordem padrão continua sendo o prazo, caso a maioria das vagas venha sem prazo. As duas são constantes únicas no front.
 
 Desenho completo no [repositório do frontend](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-04-vagas-e-academia-design.md).
+
+## Academia Artemis
+
+A Academia ([artemishub_frontend#48](https://github.com/ArtemisHubApp/artemishub_frontend/issues/48)) reúne cursos, programas, projetos e eventos para mulheres em STEM (RF-10, RF-11 e RF-13). É uma tela só, igual no computador e no celular.
+
+- **Inscrições fechando:** um carrossel com o que fecha nos próximos 14 dias, do prazo mais próximo ao mais distante. Até 7 dias, o prazo fica em destaque. No computador há setas; no celular, ele rola com o dedo. Sem nada fechando, a seção não aparece.
+- **Todas as oportunidades:** pílulas de tipo (Tudo, Cursos, Programas, Projetos, Eventos, Salvos) e os filtros Preço (gratuito ou pago) e Formato (online, presencial ou híbrido). No computador, os filtros ficam num botão "Filtros"; no celular, na mesma folha de Vagas. Tudo fica na URL.
+- **Card:** o tipo em texto, a data nos eventos, quem oferece, as etiquetas, a fonte, o prazo, salvar e "Ver no site". A inscrição sempre acontece no site de quem oferece.
+- **Em breve:** mentoria.
+- **Dados:** a mesma rota `GET /v1/oportunidades` de Vagas, com o campo `formato` e o filtro `gratuito` ([artemishub_backend#4](https://github.com/ArtemisHubApp/artemishub_backend/issues/4#issuecomment-7427709549)).
 
 ## Rede Artemis
 

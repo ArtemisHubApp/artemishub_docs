@@ -4,7 +4,7 @@ origem: "Onboarding da plataforma (artemishub_frontend#23, artemishub_backend#42
 
 # ADR-016: perfil estruturado da usuária e dados de impacto separados, com consentimento próprio
 
-- **Status:** proposto (aguardando aprovação do time)
+- **Status:** aceito
 - **Data:** 03/12/2026
 - **Issues:** [artemishub_docs#86](https://github.com/ArtemisHubApp/artemishub_docs/issues/86), [artemishub_backend#42](https://github.com/ArtemisHubApp/artemishub_backend/issues/42), [artemishub_frontend#23](https://github.com/ArtemisHubApp/artemishub_frontend/issues/23). Relacionadas: [artemishub_backend#40](https://github.com/ArtemisHubApp/artemishub_backend/issues/40) (perfil para os agents), [artemishub_docs#51](https://github.com/ArtemisHubApp/artemishub_docs/issues/51) (ADR de LGPD)
 

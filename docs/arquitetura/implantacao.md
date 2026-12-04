@@ -62,7 +62,7 @@ Antes do primeiro deploy do `backend` (e de qualquer um que traga uma migração
 2. Confira com `SHOW azure.extensions;`.
 3. Rode as migrações (`alembic upgrade head`) como parte do deploy.
 
-Sem o passo 1, a migração 0009 falha e o backend não sobe. O parâmetro é do servidor e não precisa de reinício. Se a hospedagem mudar (plano de saída do [ADR-012](../adr/012-implantacao-e-pipelines-de-dados.md): Neon ou Supabase), nada muda: os dois já trazem a extensão.
+Sem o passo 1, a migração 0009 falha e o backend não sobe. Se a hospedagem mudar (plano de saída do [ADR-012](../adr/012-implantacao-e-pipelines-de-dados.md): Neon ou Supabase), nada muda: os dois já trazem a extensão.
 
 ## Stack
 

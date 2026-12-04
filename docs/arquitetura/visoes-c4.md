@@ -136,6 +136,8 @@ flowchart LR
 | `POST` | `/v1/conversas/{id}/mensagens` | Conversa | cookie + `Origin` | chama os agents; até 60 s |
 | `POST` | `/v1/curriculo/leitura` | Meu currículo | cookie + `Origin` | pronta, não implantada: devolve o texto para conferir, nada é gravado |
 | `PUT` · `GET` · `DELETE` | `/v1/curriculo` | Meu currículo | cookie (+ `Origin` na escrita) | pronta, não implantada: guarda só o texto conferido e mascarado |
+| `GET` | `/v1/mercado/ocupacoes` | Salários & Mercado | cookie | até 5 ocupações da CBO para o termo buscado |
+| `GET` | `/v1/mercado/faixa` | Salários & Mercado | cookie | faixa da RAIS por cargo e UF; 503 com `Retry-After` se os agents falharem |
 
 Toda resposta de `/v1` sai com `Cache-Control: no-store`. O contrato completo está no [`openapi.json`](https://github.com/ArtemisHubApp/artemishub_backend/blob/main/contratos/openapi.json) do backend.
 

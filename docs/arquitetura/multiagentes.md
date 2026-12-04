@@ -184,6 +184,8 @@ Também já entraram (19/11): sessão por conversa no chat do terminal, o prompt
 
 **API para o backend (01/12):** `POST /v1/responder`, sem banco e com token de serviço, segue o contrato `responder.v1.schema.json` ([artemishub_agents#36](https://github.com/ArtemisHubApp/artemishub_agents/issues/36)). A lembrança da conversa entra e sai em cada pedido; o histórico (só as perguntas da usuária, até 3) vai ao classificador e o nome é aceito e ainda não usado. A lembrança estendida (`pergunta_pendente` e `salario_informado`) só sai com `ARTEMIS_LEMBRANCA_ESTENDIDA` ligada, até o [artemishub_backend#39](https://github.com/ArtemisHubApp/artemishub_backend/issues/39) aceitá-la. No Langfuse, a sessão é o id da conversa, `user_id` é um pseudônimo calculado pelo backend e a resposta leva o `trace_id`.
 
+**Faixa salarial para a tela (04/12):** `GET /v1/mercado/ocupacoes` e `GET /v1/mercado/faixa`, com o mesmo token de serviço, seguem o contrato `mercado.v1.schema.json` ([artemishub_agents#103](https://github.com/ArtemisHubApp/artemishub_agents/issues/103)). Leem a mesma tabela da RAIS que o grafo usa, sem passar pelo grafo, pelo LLM nem pelo Langfuse, e recusam parâmetro fora do contrato (como um salário).
+
 ## Ordem de implementação
 
 1. **Até 20/11:** ADR do framework (este repositório), remote do DVC configurado e tabela de medianas por família CBO × UF × sexo versionada no git.

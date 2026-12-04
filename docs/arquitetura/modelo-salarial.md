@@ -5,7 +5,7 @@ codigo: "github.com/ArtemisHubApp/artemishub_agents"
 
 # Modelo salarial
 
-Esta página descreve o modelo salarial do Artemis, implementado no `artemishub_agents` (issue #4, em três partes: #51, #52 e #53). A decisão técnica está no [ADR-015](../adr/015-modelo-salarial.md). Para as estatísticas agregadas da RAIS, veja a [consulta salarial](consulta-salarial.md).
+Esta página descreve o modelo salarial do Artemis, implementado no `artemishub_agents` (issue #4, em três partes: #51, #52 e #53). A decisão técnica está no [ADR-017](../adr/017-modelo-salarial.md). O código está em [artemishub_agents#102](https://github.com/ArtemisHubApp/artemishub_agents/pull/102) (modelo) e [artemishub_agents#105](https://github.com/ArtemisHubApp/artemishub_agents/pull/105) (integração no agente salarial). Para as estatísticas agregadas da RAIS, veja a [consulta salarial](consulta-salarial.md).
 
 O modelo é uma regressão treinada na RAIS STEM 2025. O problema é que o salário histórico já carrega a diferença de gênero e raça. Um modelo treinado nele, do jeito que ele é, aprende a pagar menos às mulheres. Tirar sexo e raça das variáveis não resolve: a diferença continua chegando ao modelo pela ocupação, pelo setor e pela jornada, só que sem aparecer.
 
@@ -68,7 +68,10 @@ diferença        = faixa_referência − faixa_mercado       → diferença por
 4. **Experimentos** no MLflow (parâmetros, métricas por grupo, margens da calibração e versão dos dados pelo md5 do DVC).
 5. **Ferramenta (#53):** `estimar_faixa(cbo, uf, escolaridade, experiencia_anos, horas_semanais, ...)`, sem sexo, raça ou idade. Devolve as duas faixas (P25–P75), a diferença, a diferença bruta por raça, o mês do IPCA, a fonte e os avisos. O agente Salarial só explica esses números (integração na #54).
 
-Os valores saem corrigidos pelo IPCA do mês de referência (tabela 1737 do SIDRA/IBGE) sobre a média de 2025, ano da RAIS.
+6. **Publicação:** o pacote treinado vai para o DVC no DagsHub (`models/faixa_salarial_<ano>.dvc`), como a RAIS, e o ano do treino fica gravado nele. O `joblib.load` executa código do arquivo, então o pacote só pode vir desse remote (ver [ADR-017](../adr/017-modelo-salarial.md)).
+7. **No agente (#54):** jornada, experiência e escolaridade são lidas da pergunta, e a faixa para negociar entra na resposta ao lado dos números da RAIS por sexo. Sem o pacote, o agente responde só com a RAIS.
+
+Os valores saem corrigidos pelo IPCA do mês de referência (tabela 1737 do SIDRA/IBGE) sobre a média do ano da RAIS. A faixa é mensal, na base de 40 h e depende do perfil; a RAIS agregada da tela Salários & Mercado é bruta, por família da CBO e UF. A saída da `estimar_faixa` informa a base (horas, mês dos preços, ano dos dados e fonte) para a tela não misturar as duas.
 
 Detalhes, tabelas e comandos: [`docs/modelo_salarial.md`](https://github.com/ArtemisHubApp/artemishub_agents/blob/staging/docs/modelo_salarial.md) no `artemishub_agents`.
 

@@ -64,6 +64,7 @@ O banco não fica preso enquanto os agentes respondem. Se a trava passar de 60 s
 | Perguntas | `POST /v1/conversas/{id}/mensagens` |
 | Currículo | `POST /v1/curriculo/leitura`, `PUT`, `GET` e `DELETE /v1/curriculo`, `PATCH /v1/conversas/{id}` |
 | Perfil (onboarding) | `GET`, `PUT` e `DELETE /v1/perfil`; `GET`, `PUT` e `DELETE /v1/dados-de-impacto` |
+| Plano do Início (RF-16) | `GET /v1/plano` e `PUT /v1/plano/{alvo}/{etapa}`: o estado de cada etapa do roadmap (`nao_iniciada`, `em_andamento`, `concluida`), por usuária, alvo e etapa; o `GET` traz só as etapas com linha (as outras valem `nao_iniciada`) |
 | Salários & Mercado | `GET /v1/mercado/ocupacoes` e `GET /v1/mercado/faixa`: repassam a busca de ocupações e a faixa da RAIS aos agentes; nada é gravado e o salário da usuária não passa por aqui |
 | Rede Artemis | `GET` e `POST /v1/rede/publicacoes` (feed com `tema`, `salvas`, `busca` sem acento nem maiúscula, pela extensão `unaccent`, e cursor; publicar em `multipart`), `DELETE /v1/rede/publicacoes/{id}`, `PUT` e `DELETE .../curtida` e `.../salva`, `GET` e `POST .../comentarios` (até 200 por publicação; o seguinte recebe 422 `limite_de_comentarios`), `DELETE /v1/rede/comentarios/{id}`, `GET /v1/rede/imagens/{id}` |
 | Saúde | `GET /health` |
@@ -111,6 +112,15 @@ O onboarding ([artemishub_frontend#23](https://github.com/ArtemisHubApp/artemish
 - O perfil ainda não vai para os agents; isso é a segunda entrega da [artemishub_backend#40](https://github.com/ArtemisHubApp/artemishub_backend/issues/40).
 
 Os **dados de impacto** (faixa de idade, cor ou raça, gênero) são opcionais e ficam em outra tabela, com consentimento próprio e versionado. Não vão aos agents, a logs nem ao Langfuse; servem só para estatísticas agregadas, com pelo menos 5 pessoas por grupo. Se o texto do consentimento mudar, o envio com a versão antiga recebe 409 e a tela pede a autorização de novo. Detalhes no [desenho do backend](https://github.com/ArtemisHubApp/artemishub_backend/blob/staging/docs/superpowers/specs/2026-12-03-perfil-e-dados-de-impacto-design.md).
+
+## Plano do Início
+
+O roadmap do Início ([artemishub_backend#46](https://github.com/ArtemisHubApp/artemishub_backend/issues/46), parte da [#4](https://github.com/ArtemisHubApp/artemishub_backend/issues/4)) guarda o estado de cada etapa em `etapas_do_alvo`, com chave `(usuaria_id, alvo, etapa)`.
+
+- As etapas são fixas por alvo: `valor` = `faixa`, `argumentos`, `treino`; `oportunidade` = `curriculo`, `bolsas`, `candidatura`; `proximo_passo` = `destino`, `caminhos`, `primeiro_passo`. Alvo, etapa e estado são validados no domínio e por `CHECK` no banco (a etapa tem de ser do alvo; senão, 422).
+- O `PUT` é um upsert: duas abas gravando a mesma etapa não geram erro. Trocar de alvo não apaga o progresso do anterior.
+- Apagar o perfil **não** apaga as etapas (o alvo pode voltar); apagar a conta apaga tudo, em cascata.
+- Só guarda códigos fechados e a data: nenhum dado pessoal novo, e nada disso vai aos agents.
 
 ## Rede Artemis
 

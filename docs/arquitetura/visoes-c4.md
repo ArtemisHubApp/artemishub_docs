@@ -136,6 +136,8 @@ flowchart LR
 | `POST` | `/v1/conversas/{id}/mensagens` | Conversa | cookie + `Origin` | chama os agents; até 60 s |
 | `POST` | `/v1/curriculo/leitura` | Meu currículo | cookie + `Origin` | pronta, não implantada: devolve o texto para conferir, nada é gravado |
 | `PUT` · `GET` · `DELETE` | `/v1/curriculo` | Meu currículo | cookie (+ `Origin` na escrita) | pronta, não implantada: guarda só o texto conferido e mascarado |
+| `GET` | `/v1/plano` | Início | cookie | só as etapas do roadmap com estado guardado; as outras valem `nao_iniciada` |
+| `PUT` | `/v1/plano/{alvo}/{etapa}` | Início | cookie + `Origin` | grava o estado da etapa (`nao_iniciada`, `em_andamento`, `concluida`); 422 se a etapa não for do alvo |
 | `GET` | `/v1/mercado/ocupacoes` | Salários & Mercado | cookie | até 5 ocupações da CBO para o termo buscado |
 | `GET` | `/v1/mercado/faixa` | Salários & Mercado | cookie | faixa da RAIS por cargo e UF; 503 com `Retry-After` se os agents falharem |
 

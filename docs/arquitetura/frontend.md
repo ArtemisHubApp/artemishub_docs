@@ -17,7 +17,7 @@ A interface fala só com a API do [backend](backend.md). Nunca chama os agentes 
 | Entrar e Criar conta | e-mail, senha, como a usuária quer ser chamada e aceite do Aviso de Privacidade | pronta |
 | Aviso de Privacidade | pública, com o texto que vem da API | pronta |
 | Boas-vindas (`/boas-vindas`) | onboarding em passos curtos para conhecer a usuária, com tela extra opcional de dados de impacto | em construção |
-| Início (aba Meus Alvos) | saudação com o nome e atalho para o Oráculo | pronta |
+| Início (aba Meus Alvos) | o alvo do perfil, o roadmap de três etapas com o estado guardado no backend, e os blocos de mercado, da Rede e do perfil | pronta |
 | Salários & Mercado (`/mercado`) | faixa salarial da RAIS por cargo e estado, com o salário dela comparado no próprio navegador | pronta |
 | Oráculo de Carreira | conversa com a Artemis, com espera e falhas tratadas, e histórico das conversas | pronta |
 | Minha conta | nome (com edição), e-mail e sair | pronta |
@@ -59,6 +59,20 @@ Na primeira entrada depois do login, a usuária vê o onboarding em `/boas-vinda
 - **Celular primeiro:** uma coluna até 1023 px, com o botão de avançar fixo no rodapé (respeitando a área segura do aparelho); duas colunas a partir de 1024 px. Opções são `radio` e `checkbox` nativos, com alvo de toque de 44 px.
 
 Desenho completo no [repositório do frontend](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-03-onboarding-design.md).
+
+## Início: alvo e roadmap
+
+O Início ([artemishub_frontend#28](https://github.com/ArtemisHubApp/artemishub_frontend/issues/28)) mostra o alvo que ela escolheu no onboarding e um roadmap de carreira de três etapas (RF-16).
+
+- **Alvo:** vem do perfil. Sem alvo, ela escolhe um dos três (o app grava `alvo` no perfil); "Trocar alvo" volta a essa escolha e o progresso de cada alvo é mantido.
+- **Roadmap:** cada alvo tem três etapas fixas. A primeira não concluída é a atual e leva ao destino (Mercado ou Oráculo). Cada etapa está `nao_iniciada`, `em_andamento` ou `concluida`, e o estado vem em texto ("Concluído", "Em andamento"), não só em cor. Só a usuária muda o estado: "Concluí" e "Desfazer" (que volta para em andamento); abrir a ação de uma etapa não iniciada a marca em andamento. A mudança aparece na hora e, se a gravação falhar, só aquela etapa volta, com o aviso "Não deu para salvar. Tente de novo.".
+- **Três blocos abaixo do roadmap**, cada um com o sobretítulo da página de origem:
+    - **Salários & Mercado** (alvo `valor`) mostra a mediana e a faixa do cargo no estado dela, com a fonte, e só aparece quando há dado; nos outros alvos o bloco escuro é a dica do **Oráculo de Carreira**.
+    - **Rede Artemis** mostra a publicação mais recente do tema ligado ao alvo (Carreira, Mentoria ou Trocas), só para leitura, com link para a Rede. Sem publicação ou se a consulta falhar, vira um convite a perguntar na Rede; o texto nunca diz que a Rede está vazia.
+    - **Seu perfil** mostra cargo, estado, experiência e formação, só os preenchidos, e o que falta.
+- **Menu lateral:** no computador, o cartão "Alvo ativo" mostra o título do alvo e "N de 3".
+
+Camadas: regras em `dominio/plano.ts` e textos em `dominio/alvos.ts`; `PortaPlano`, `PlanoDaConta` (as etapas ficam na memória, lidas uma vez) e `usePublicacaoDoTema` em `aplicacao/`; `adaptadores/planoHttp.ts`; componentes em `ui/inicio/`. A faixa por experiência não entra aqui ([artemishub_frontend#27](https://github.com/ArtemisHubApp/artemishub_frontend/issues/27)). Desenho completo no [repositório do frontend](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-04-inicio-com-alvo-design.md).
 
 ## Salários & Mercado
 

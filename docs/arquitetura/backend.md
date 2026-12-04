@@ -65,7 +65,7 @@ O banco não fica preso enquanto os agentes respondem. Se a trava passar de 60 s
 | Currículo | `POST /v1/curriculo/leitura`, `PUT`, `GET` e `DELETE /v1/curriculo`, `PATCH /v1/conversas/{id}` |
 | Perfil (onboarding) | `GET`, `PUT` e `DELETE /v1/perfil`; `GET`, `PUT` e `DELETE /v1/dados-de-impacto` |
 | Salários & Mercado | `GET /v1/mercado/ocupacoes` e `GET /v1/mercado/faixa`: repassam a busca de ocupações e a faixa da RAIS aos agentes; nada é gravado e o salário da usuária não passa por aqui |
-| Rede Artemis | `GET` e `POST /v1/rede/publicacoes` (feed com `tema`, `salvas`, `busca` e cursor; publicar em `multipart`), `DELETE /v1/rede/publicacoes/{id}`, `PUT` e `DELETE .../curtida` e `.../salva`, `GET` e `POST .../comentarios` (até 200 por publicação; o seguinte recebe 422 `limite_de_comentarios`), `DELETE /v1/rede/comentarios/{id}`, `GET /v1/rede/imagens/{id}` |
+| Rede Artemis | `GET` e `POST /v1/rede/publicacoes` (feed com `tema`, `salvas`, `busca` sem acento nem maiúscula, pela extensão `unaccent`, e cursor; publicar em `multipart`), `DELETE /v1/rede/publicacoes/{id}`, `PUT` e `DELETE .../curtida` e `.../salva`, `GET` e `POST .../comentarios` (até 200 por publicação; o seguinte recebe 422 `limite_de_comentarios`), `DELETE /v1/rede/comentarios/{id}`, `GET /v1/rede/imagens/{id}` |
 | Saúde | `GET /health` |
 
 A referência completa fica no README e no [OpenAPI](https://github.com/ArtemisHubApp/artemishub_backend/blob/main/contratos/openapi.json) do repositório.
@@ -119,7 +119,7 @@ A Rede ([artemishub_backend#47](https://github.com/ArtemisHubApp/artemishub_back
 - **Publicação:** texto de 1 a 1000 caracteres, tema (`carreira`, `trocas`, `mentoria`) e uma imagem opcional com descrição de até 300 caracteres. Comentário: até 500 caracteres. Caracteres de controle são recusados.
 - **Imagem:** até 5 MB, PNG, JPEG ou WebP conferidos pelos primeiros bytes, até 25 milhões de pixels (conferidos antes de decodificar). A rotação do EXIF é aplicada, o lado maior fica em até 2000 px, e só a versão recodificada em WebP é guardada, sem metadados.
 - **Quem é quem:** a autora aparece só com o apelido (o nome da conta) e a área (a primeira do perfil); nunca o e-mail, o cargo ou o estado. Excluir algo de outra pessoa responde 404, igual a não existir.
-- **Feed:** 20 por página, mais recentes primeiro, com o mesmo cursor das conversas. A busca procura no texto sem diferenciar maiúsculas (acentos contam). Curtir e salvar duas vezes conta uma.
+- **Feed:** 20 por página, mais recentes primeiro, com o mesmo cursor das conversas. A busca procura no texto sem diferenciar maiúsculas nem acentos, pela extensão `unaccent` do Postgres (migração 0009). No Azure Database for PostgreSQL, inclua `UNACCENT` no parâmetro de servidor `azure.extensions` antes de aplicá-la; sem isso a migração falha. Curtir e salvar duas vezes conta uma.
 
 Desenho completo no [repositório do frontend](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-04-rede-artemis-design.md).
 

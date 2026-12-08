@@ -39,7 +39,7 @@ flowchart LR
 
 O lint reprova import na direção errada. Só o ponto de entrada (`main.tsx`) liga as camadas. Os tipos da API são gerados do OpenAPI do backend, e o CI falha se estiverem desatualizados em relação à cópia guardada no repositório.
 
-**Stack:** React 19, Vite, TypeScript, Tailwind 4 e React Router. Testes com Vitest, Testing Library e axe.
+**Stack:** React 19, Vite, TypeScript, Tailwind 4 e React Router. Testes com Vitest, Testing Library e axe; acessibilidade em navegador real com Playwright, axe e Lighthouse.
 
 ## Design system
 
@@ -102,6 +102,10 @@ Camadas: regras em `dominio/rede.ts`; `PortaRede`, `useFeed` e `useComentarios` 
 ## Aplicativo instalável
 
 A interface é um PWA ([artemishub_frontend#8](https://github.com/ArtemisHubApp/artemishub_frontend/issues/8)): pode ser instalada pelo navegador, no computador ou no celular, quando servida em `localhost` ou com HTTPS. O aplicativo guarda no aparelho só as telas e os arquivos, nunca respostas da API; quando há versão nova, ele avisa e espera a usuária atualizar.
+
+## Acessibilidade e compatibilidade
+
+A CI do frontend abre cada tela em Chromium real, em celular e desktop, com a API simulada, e reprova o PR por violação grave do axe (inclusive contraste), nota de acessibilidade do Lighthouse abaixo de 90, ou falha de teclado e reflow ([ADR-017](../adr/017-playwright-e-lighthouse-na-ci.md)). Navegadores, dispositivos e o que ainda é teste manual estão na [matriz de compatibilidade](../produto/compatibilidade.md).
 
 ## Sessão e privacidade
 

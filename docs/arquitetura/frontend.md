@@ -6,7 +6,7 @@ codigo: "github.com/ArtemisHubApp/artemishub_frontend"
 # Arquitetura do frontend
 
 !!! info "Estado em 01/12/2026"
-    A interface web já permite criar conta, entrar, conversar com a Artemis no Oráculo de Carreira, reabrir conversas, trocar como a usuária quer ser chamada e sair ([artemishub_frontend#16](https://github.com/ArtemisHubApp/artemishub_frontend/pull/16), em `staging`). Apagar conversas e a conta ainda não está na tela. Não há deploy ([artemishub_backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)).
+    A interface web já permite criar conta, entrar, conversar com a Artemis no Oráculo de Carreira, reabrir conversas, trocar como a usuária quer ser chamada e sair ([artemishub_frontend#16](https://github.com/ArtemisHubApp/artemishub_frontend/pull/16), em `staging`). Apagar conversas ([artemishub_frontend#61](https://github.com/ArtemisHubApp/artemishub_frontend/issues/61)) já está na tela; apagar a conta ainda não. Não há deploy ([artemishub_backend#6](https://github.com/ArtemisHubApp/artemishub_backend/issues/6)).
 
 A interface fala só com a API do [backend](backend.md). Nunca chama os agentes nem o LLM direto.
 
@@ -19,9 +19,9 @@ A interface fala só com a API do [backend](backend.md). Nunca chama os agentes 
 | Boas-vindas (`/boas-vindas`) | onboarding em passos curtos para conhecer a usuária, com tela extra opcional de dados de impacto | em construção |
 | Início (aba Meus Alvos) | o alvo do perfil, o roadmap de três etapas com o estado guardado no backend, e os blocos de mercado, da Rede e do perfil | pronta |
 | Salários & Mercado (`/mercado`) | faixa salarial da RAIS por cargo e estado, com o salário dela comparado no próprio navegador | pronta |
-| Oráculo de Carreira | conversa com a Artemis, com espera e falhas tratadas, e histórico das conversas | pronta |
-| Minha conta | nome (com edição), e-mail e sair | pronta |
-| Apagar conversas e conta | em Minha conta | em construção |
+| Oráculo de Carreira | conversa com a Artemis, com espera e falhas tratadas, histórico das conversas e "Apagar" em cada uma, com confirmação | pronta |
+| Minha conta | nome (com edição), e-mail, "Apagar todas as conversas" (com confirmação) e sair | pronta |
+| Apagar a conta | em Minha conta | em construção |
 | Rede Artemis (`/rede`) | feed com filtros por tema e salvas, busca no texto, nova publicação com imagem opcional, curtidas, comentários e exclusão | pronta |
 | Academia | aba visível, marcada como "em breve" | futura |
 

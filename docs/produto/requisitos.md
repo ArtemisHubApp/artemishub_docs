@@ -27,6 +27,8 @@ A elicitação de requisitos foi realizada a partir da análise das respostas de
 | RF-15 | Geração de plano de desenvolvimento | O sistema deve gerar um plano de desenvolvimento profissional com objetivos, ações sugeridas e oportunidades relacionadas, considerando o perfil, as competências a desenvolver e a disponibilidade informada pela usuária. |
 | RF-16 | Acompanhamento do plano | O sistema deve permitir que a usuária consulte seu plano e atualize o estado das ações como não iniciada, em andamento ou concluída. |
 | RF-17 | Atualização das orientações | O sistema deve permitir que a usuária solicite a atualização das recomendações e do plano de desenvolvimento após modificar suas competências, objetivos ou experiências profissionais. |
+| RF-18 | Rede Artemis | O sistema deve permitir que a usuária publique um texto com tema (Carreira, Trocas ou Mentoria) e uma imagem opcional; curta, comente e salve publicações; filtre o feed por tema ou pelas salvas e busque no texto; e exclua as publicações e os comentários que são dela. Outras usuárias veem só o apelido e a área. |
+| RF-19 | Moderação da Rede (em breve) | O sistema deverá permitir denunciar publicações e comentários, bloquear outra usuária e moderar o conteúdo denunciado. Fora do MVP da Rede. |
 
 ## Requisitos Não Funcionais
 

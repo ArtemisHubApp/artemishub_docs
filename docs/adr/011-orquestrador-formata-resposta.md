@@ -37,6 +37,10 @@ O fluxo implementado fica assim: Orquestrador (guardrail e intenção, em códig
 - O texto final só fica tão simples quanto o prompt da Análise. Se a avaliação com usuárias (semana 7) mostrar que falta clareza, uma reescrita volta a ser opção, desde que validada de novo.
 - A issue artemishub_agents#32 foi fechada como "não será feito".
 
+## Nota de 03/12/2026
+
+A leitura da intenção passa a ser feita por um classificador LLM, ver [ADR-015](015-leitura-de-intencao-por-llm.md); o restante desta decisão continua valendo.
+
 ## Fontes
 
 - [Arquitetura multiagente](../arquitetura/multiagentes.md)

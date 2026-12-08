@@ -4,7 +4,7 @@ origem: "Acessibilidade e linguagem simples (artemishub_frontend#3) · RNF-04 e 
 
 # ADR-017: Playwright, axe e Lighthouse na CI do frontend, com a API simulada
 
-- **Status:** proposto
+- **Status:** aceito
 - **Data:** 08/12/2026
 - **Issues:** [artemishub_frontend#3](https://github.com/ArtemisHubApp/artemishub_frontend/issues/3), [artemishub_docs#52](https://github.com/ArtemisHubApp/artemishub_docs/issues/52)
 

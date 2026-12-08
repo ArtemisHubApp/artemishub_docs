@@ -15,17 +15,17 @@ As versões mínimas vêm do alvo de compilação do Vite 8 do frontend (`build.
 | Chrome (Android e desktop) | 111 | **CI**: Chromium atual, em 390×844 e 1280×800 |
 | Edge | 111 | indireta: mesmo motor do Chromium da CI |
 | Samsung Internet | a que usa Chromium 111 | indireta: mesmo motor do Chromium da CI |
-| Safari (iOS e macOS) | 16.4 | **manual**, ainda não feita |
+| Safari (iOS e macOS) | 16.4 | **CI parcial**: WebKit do Playwright (axe e reflow), que é o motor do Safari mas não o Safari real; o resto, **manual** |
 | Firefox | 114 | **manual**, ainda não feita |
 
-"Indireta" quer dizer que o motor é o mesmo, mas ninguém abriu o app naquele navegador.
+"Indireta" quer dizer que o motor é o mesmo, mas ninguém abriu o app naquele navegador. O WebKit da CI roda o axe e o reflow a 320 px, mas não o teclado (no Safari o Tab não foca links; links vão com Option+Tab) nem o Lighthouse.
 
 ## Dispositivos de referência
 
 | Dispositivo | Para que serve | Verificação hoje |
 |---|---|---|
 | Celular Android de entrada | tela pequena, CPU fraca, toque | emulado na CI (viewport 390×844); aparelho real: **manual** |
-| iPhone | Safari no iOS, instalação do PWA | **manual**, ainda não feita |
+| iPhone | Safari no iOS, instalação do PWA | WebKit emulado na CI (iPhone 14, 390×844: axe e reflow); aparelho real e instalação do PWA: **manual**, ainda não feita |
 | Computador (1280×800 ou maior) | menu lateral, teclado | **CI** (1280×800) |
 
 ## O que precisa funcionar em cada um
@@ -37,8 +37,8 @@ As versões mínimas vêm do alvo de compilação do Vite 8 do frontend (`build.
 | Conversa com o Oráculo | idem, com uma conversa aberta | enviar pergunta e ler a resposta de verdade |
 | Envio de currículo (PDF ou foto) | não | tirar foto no celular e enviar; **o leitor não roda na CI** |
 | Instalar o PWA | não | instalar no Android (Chrome) e no iPhone (Compartilhar → Adicionar à Tela de Início) |
-| Teclado: Tab, foco visível e "Pular para o conteúdo" | sim, em todas as telas com o link | leitor de tela (VoiceOver, TalkBack) |
-| Sem rolagem lateral a 320 px | sim | — |
+| Teclado: Tab, foco visível e "Pular para o conteúdo" | sim, só em Chromium, em todas as telas com o link | Safari (Option+Tab) e leitor de tela (VoiceOver, TalkBack) |
+| Sem rolagem lateral a 320 px | sim, em Chromium e WebKit | — |
 
 A CI usa a API simulada: ela prova que as telas renderizam e são acessíveis, não que a jornada funciona de ponta a ponta com o backend.
 
@@ -48,7 +48,7 @@ A CI usa a API simulada: ela prova que as telas renderizam e são acessíveis, n
 - **Sem notificação push.** O app não pede permissão de notificação. Se vier a ter, no iOS ela só vale com o PWA instalado.
 - **O service worker só existe no build.** No `npm run dev` ele fica desligado, então instalação e atualização só se testam com `npm run build` e `vite preview`, em HTTPS ou `localhost`.
 - **Lighthouse mede só acessibilidade**, em Chromium. Desempenho e PWA não são medidos.
-- **WebKit e Firefox ainda não rodam na CI.** O Playwright do frontend usa só Chromium; adicionar WebKit é o próximo passo para fechar a lacuna do Safari (ver [ADR-017](../adr/017-playwright-e-lighthouse-na-ci.md)).
+- **O WebKit da CI não é o Safari.** Ele roda o axe e o reflow, mas não cobre o iOS real, a instalação do PWA, o seletor de fotos nem o teclado. **Firefox não roda na CI** (ver [ADR-017](../adr/017-playwright-e-lighthouse-na-ci.md)).
 
 ## Como a matriz é usada
 

@@ -21,7 +21,7 @@ Um job `acessibilidade` na CI do frontend, que roda `npm run a11y`:
 - **axe** com as regras WCAG 2.0, 2.1 e 2.2 A e AA, inclusive contraste. Reprova em `critical` e `serious`.
 - **Lighthouse** (modo `snapshot`, só a categoria de acessibilidade), nota mínima 90.
 - Checagens que o axe não cobre: primeiro Tab no "Pular para o conteúdo", foco visível e reflow a 320 px.
-- Cada tela em celular (390×844) e desktop (1280×800). Uma lista única (`e2e/telas.ts`) e um teste que falha se uma rota do app ficar de fora.
+- Cada tela em celular (390×844) e desktop (1280×800), em Chromium e em WebKit (motor do Safari). No WebKit rodam o axe e o reflow; teclado e Lighthouse ficam só no Chromium. Uma lista única (`e2e/telas.ts`) e um teste que falha se uma rota do app ficar de fora.
 
 ## Alternativas
 
@@ -34,7 +34,7 @@ Um job `acessibilidade` na CI do frontend, que roda `npm run a11y`:
 - Violação de acessibilidade, inclusive de contraste, passa a reprovar o PR. A primeira rodada já achou um defeito real (rótulo duplicado no menu lateral).
 - Tela nova precisa de uma linha em `e2e/telas.ts` e das rotas que pede em `e2e/api.ts`; o job custa uns 2,5 minutos na CI.
 - A simulação pode divergir do backend: os tipos do contrato e a falha em rota não simulada reduzem o risco, mas não o eliminam.
-- **Só Chromium.** Safari e Firefox seguem em teste manual (ver a [matriz de compatibilidade](../produto/compatibilidade.md)). Adicionar um projeto WebKit ao Playwright cobriria axe e teclado no Safari, e fica como próximo passo; o Lighthouse continua só no Chromium.
+- **WebKit não é o Safari.** Ele cobre o axe e o reflow no motor do Safari, mas o teste de teclado só vale no Chromium (no Safari o Tab não foca links, e o resultado muda com o sistema) e o Lighthouse só existe em Chromium. Firefox, iOS real, instalação do PWA e o seletor de fotos seguem em teste manual (ver a [matriz de compatibilidade](../produto/compatibilidade.md)).
 - A validação com usuária de baixa familiaridade digital não é automatizável e continua sendo do grupo.
 
 ## Fontes

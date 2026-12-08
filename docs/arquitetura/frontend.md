@@ -105,7 +105,7 @@ A interface é um PWA ([artemishub_frontend#8](https://github.com/ArtemisHubApp/
 
 ## Acessibilidade e compatibilidade
 
-A CI do frontend abre cada tela em Chromium real, em celular e desktop, com a API simulada, e reprova o PR por violação grave do axe (inclusive contraste), nota de acessibilidade do Lighthouse abaixo de 90, ou falha de teclado e reflow ([ADR-017](../adr/017-playwright-e-lighthouse-na-ci.md)). Navegadores, dispositivos e o que ainda é teste manual estão na [matriz de compatibilidade](../produto/compatibilidade.md).
+A CI do frontend abre cada tela em Chromium e em WebKit (motor do Safari), em celular e desktop, com a API simulada, e reprova o PR por violação grave do axe (inclusive contraste), nota de acessibilidade do Lighthouse abaixo de 90, ou falha de teclado e reflow ([ADR-017](../adr/017-playwright-e-lighthouse-na-ci.md)). Navegadores, dispositivos e o que ainda é teste manual estão na [matriz de compatibilidade](../produto/compatibilidade.md).
 
 ## Sessão e privacidade
 

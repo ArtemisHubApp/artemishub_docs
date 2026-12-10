@@ -2,10 +2,10 @@
 origem: "Spec do modelo de faixa salarial (artemishub_agents, docs/superpowers/specs/2026-11-22-modelo-faixa-salarial-design.md)"
 ---
 
-# ADR-017: modelo de faixa salarial
+# ADR-018: modelo de faixa salarial
 
 - **Status:** proposto (aguardando aprovação do time)
-- **Data:** 03/12/2026 (revisado no mesmo dia: HistGradientBoosting no lugar do LightGBM; renumerado de 015 para 017 em 04/12, porque o 015 e o 016 entraram antes)
+- **Data:** 03/12/2026 (revisado no mesmo dia: HistGradientBoosting no lugar do LightGBM; renumerado de 015 para 017 em 04/12 e para 018 em 10/12, porque o 015, o 016 e o 017 entraram antes)
 - **Issues:** [artemishub_agents#4](https://github.com/ArtemisHubApp/artemishub_agents/issues/4) (partes [#51](https://github.com/ArtemisHubApp/artemishub_agents/issues/51), [#52](https://github.com/ArtemisHubApp/artemishub_agents/issues/52) e [#53](https://github.com/ArtemisHubApp/artemishub_agents/issues/53)), relacionadas a [#5](https://github.com/ArtemisHubApp/artemishub_agents/issues/5) e [#54](https://github.com/ArtemisHubApp/artemishub_agents/issues/54)
 
 ## Contexto

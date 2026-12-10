@@ -21,8 +21,9 @@ flowchart LR
         AF --> D1[dag_rag<br/>10 etapas + avaliação]
         AF --> D2[dag_rais<br/>anual]
         D2 -- Asset --> D3[dag_salarial<br/>Oaxaca-Blinder?]
-        AF --> D4[dag_oportunidades<br/>semanal]
-        D1 & D2 & D3 & D4 --> DVC[(DVC · DagsHub)]
+        AF --> D4[dag_oportunidades<br/>diária ou manual]
+        D1 & D2 & D3 --> DVC[(DVC · DagsHub)]
+        D4 --> CATALOGO[(Catálogo no PostgreSQL)]
         D1 & D3 -. métricas .-> MLF[[MLflow · DagsHub]]
     end
     DVC -- dvc pull no CI --> IMG[imagem dos agents<br/>índice e tabelas embutidos]
@@ -54,6 +55,16 @@ O PWA usa `vite-plugin-pwa`. O service worker guarda só o shell e os assets, nu
 
 O currículo enviado (PDF ou foto) **nunca é gravado**: passa só pela memória do backend e do leitor, e só o texto que a usuária confere fica no Postgres. Por isso a arquitetura não tem Blob Storage. Detalhes no [desenho do currículo](https://github.com/ArtemisHubApp/artemishub_backend/blob/claude/pensive-franklin-ggl64a/docs/superpowers/specs/2026-11-26-curriculo-design.md).
 
+### Preparo do Postgres
+
+Antes do primeiro deploy do `backend` (e de qualquer um que traga uma migração nova de extensão), o servidor precisa deixar a extensão `unaccent` ser criada. A busca da Rede ignora acento e maiúscula por ela (migração `0009_unaccent`, em `CREATE EXTENSION IF NOT EXISTS unaccent`).
+
+1. No Azure, inclua `UNACCENT` no parâmetro de servidor `azure.extensions`, pelo portal (Parâmetros do servidor) ou por `az postgres flexible-server parameter set --resource-group <grupo> --server-name <servidor> --name azure.extensions --value <valores atuais>,UNACCENT`. Mantenha os valores que já estavam na lista.
+2. Confira com `SHOW azure.extensions;`.
+3. Rode as migrações (`alembic upgrade head`) como parte do deploy.
+
+Sem o passo 1, a migração 0009 falha e o backend não sobe. Se a hospedagem mudar (plano de saída do [ADR-012](../adr/012-implantacao-e-pipelines-de-dados.md): Neon ou Supabase), nada muda: os dois já trazem a extensão.
+
 ## Stack
 
 | Parte | Tecnologias | Situação |
@@ -74,9 +85,9 @@ O currículo enviado (PDF ou foto) **nunca é gravado**: passa só pela memória
 | `dag_rag` | mensal ou sob demanda | coleta, valida, faz o chunking, gera os embeddings e avalia o recall@k | índice do ChromaDB |
 | `dag_rais` | anual (RAIS nova) | baixa, filtra STEM, agrega com pelo menos 30 vínculos por recorte | parquet e agregados |
 | `dag_salarial` | quando a `dag_rais` publica | modelo salarial (por exemplo, decomposição de Oaxaca-Blinder por recorte) | tabelas agregadas |
-| `dag_oportunidades` | semanal, se o RF-10 virar coleta | catálogo de cursos e bolsas, com a data de atualização | catálogo |
+| `dag_oportunidades` | diariamente às 06:00 em `America/Sao_Paulo` ou sob demanda, após ativação | catálogo de Vagas e Academia | PostgreSQL do backend |
 
-Cada DAG só chama funções dos pacotes dos repositórios, que continuam testáveis sem Airflow. Uma DAG só publica se todas as etapas passarem, a mesma regra da [publicação atômica](../rag/pipeline.md).
+Cada DAG só chama funções dos pacotes dos repositórios, que continuam testáveis sem Airflow. O RAG segue sua regra de [publicação atômica](../rag/pipeline.md). O catálogo de oportunidades publica por fonte para manter as demais atualizadas mesmo em caso de falha parcial, une observações apenas por identidade verificável (URL canônica ou ID do quadro ATS, preferindo o link oficial) e aplica expiração configurada em feeds limitados sem contar ausências parciais. A harness do backend usa fixtures, Postgres de teste e a mesma execução efêmera do Airflow.
 
 ## Rastreamento
 

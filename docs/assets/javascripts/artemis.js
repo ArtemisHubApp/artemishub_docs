@@ -15,3 +15,20 @@
   if (document.readyState !== "loading") arm(); else document.addEventListener("DOMContentLoaded", arm);
   if (window.document$) window.document$.subscribe(arm);
 })();
+
+/* Artemis docs: a barra do navegador (theme-color) acompanha o tema escolhido no site */
+(function () {
+  function sync() {
+    var cor = getComputedStyle(document.body).getPropertyValue("--md-default-bg-color").trim();
+    if (!cor) return;
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+      meta.removeAttribute("media");
+      meta.setAttribute("content", cor);
+    });
+  }
+  function arm() {
+    sync();
+    new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+  }
+  if (document.readyState !== "loading") arm(); else document.addEventListener("DOMContentLoaded", arm);
+})();

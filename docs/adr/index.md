@@ -22,4 +22,5 @@ Para um ADR novo, copie o formato do [ADR-002](002-framework-multiagente.md) e u
 | [ADR-014](014-modelo-de-leitura-de-curriculo.md) | Tesseract com pré-processamento para ler currículo escaneado ou em foto, na CPU | proposto |
 | [ADR-015](015-leitura-de-intencao-por-llm.md) | Classificador LLM lê a intenção; o código decide a rota, com reserva por regras | proposto |
 | [ADR-016](016-perfil-e-dados-de-impacto.md) | Perfil estruturado e dados de impacto separados, com consentimento próprio | aceito |
-| [ADR-017](017-modelo-salarial.md) | Modelo de faixa salarial: abordagem de Oaxaca-Blinder com regressão quantílica (HistGradientBoosting) e calibração conformal | proposto |
+| [ADR-017](017-playwright-e-lighthouse-na-ci.md) | Playwright, axe e Lighthouse na CI do frontend, com a API simulada | aceito |
+| [ADR-018](018-modelo-salarial.md) | Modelo de faixa salarial: abordagem de Oaxaca-Blinder com regressão quantílica (HistGradientBoosting) e calibração conformal | proposto |

@@ -50,8 +50,8 @@ Separar o sistema em dois planos.
 - **`dag_rag`** (mensal ou sob demanda): as 10 etapas do pipeline, seguidas da avaliação de recuperação. O índice só é publicado se não piorar.
 - **`dag_rais`** (anual): baixa, filtra STEM, agrega e valida a RAIS.
 - **`dag_salarial`** (disparada por um Asset quando a `dag_rais` publica): o modelo salarial, por exemplo a decomposição de Oaxaca-Blinder, que gera tabelas agregadas.
-- **`dag_oportunidades`** (semanal, se o RF-10 virar coleta): catálogo de oportunidades com data de atualização (RNF-09).
-- **Saída das DAGs:** artefatos versionados com **DVC** e enviados ao **DagsHub**. O commit do arquivo `.dvc` é o ponteiro da versão publicada, e o rollback é um `git revert`.
+- **`dag_oportunidades`** ([backend#51](https://github.com/ArtemisHubApp/artemishub_backend/pull/51)): diariamente às 06:00 em `America/Sao_Paulo` e sob demanda. O GitHub Actions executa a DAG fina do backend e o catálogo é publicado no PostgreSQL em transações por fonte, deduplicando por URL oficial canônica e ID no quadro ATS com preferência pelo link oficial, expiração explícita para feeds limitados e preservação da identidade pública e dos vínculos de salvas. As migrações do catálogo (0011 a 0013) são do Alembic do backend e precedem a ativação do workflow. A publicação real exige autorização por fonte.
+- **Saída das DAGs de RAG e RAIS:** artefatos versionados com **DVC** e enviados ao **DagsHub**. O commit do arquivo `.dvc` é o ponteiro da versão publicada, e o rollback é um `git revert`.
 - **Entrega:** o CI faz `dvc pull` com um token de leitura e coloca os artefatos na imagem dos `agents`. Em produção, nada depende do DagsHub estar no ar.
 
 **Ferramenta de cada tipo de rastreamento:**

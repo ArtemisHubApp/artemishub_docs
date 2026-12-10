@@ -121,6 +121,7 @@ nav:
       - Requisitos: produto/requisitos.md
       - Riscos: produto/riscos.md
       - Premissas e limitações: produto/premissas.md
+      - Matriz de compatibilidade: produto/compatibilidade.md
       - Métricas de sucesso: produto/metricas.md
       - Perguntas orientadoras: produto/guiding-questions.md
   - Base de conhecimento (RAG):
@@ -159,7 +160,8 @@ nav:
           - ADR-014 Modelo de leitura de currículo: adr/014-modelo-de-leitura-de-curriculo.md
           - ADR-015 Leitura de intenção por LLM: adr/015-leitura-de-intencao-por-llm.md
           - ADR-016 Perfil e dados de impacto: adr/016-perfil-e-dados-de-impacto.md
-          - ADR-017 Modelo de faixa salarial: adr/017-modelo-salarial.md
+          - ADR-017 Playwright e Lighthouse na CI: adr/017-playwright-e-lighthouse-na-ci.md
+          - ADR-018 Modelo de faixa salarial: adr/018-modelo-salarial.md
   - Avaliação:
       - avaliacao/index.md
       - Comparação LLM, CoT e RAG: avaliacao/comparacao-llm-cot-rag.md

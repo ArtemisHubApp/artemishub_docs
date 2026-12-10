@@ -49,6 +49,6 @@ O tema escuro (`slate`) segue o modo noturno do app: fundos e superfícies só e
 | `--art-dark-link` | `#f2c2d2` | links, aba ativa, eyebrow, kicker, timeline |
 | `--art-dark-bubble` | `#3b1530` | balão da Artemis e fundo dos ícones dos cards (ícone em `#e9cfd9`) |
 
-Botão principal no escuro: fundo carmim `#a60c0b` e texto creme `#f5f2e9`. Nas versões `-dark`, o emblema é creme com flecha e estrela em carmim `#a60c0b`, como na versão clara, e o wordmark é creme e rosa `#f2c2d2` (nada de coral). A cor da barra do navegador (`theme-color`) acompanha o tema escolhido: `#f5f2e9` no claro e `#121214` no escuro (`artemis.js`). Hovers usam sombra neutra no escuro e sombra ameixa no claro. O texto passa de 4,5:1 (WCAG AA) em todas as combinações.
+Botão principal no escuro: fundo carmim `#a60c0b` e texto creme `#f5f2e9`. Nas versões `-dark`, o emblema é creme com flecha e estrela em carmim `#a60c0b`, e o wordmark tem "artemis" em carmim e "• HUB" em creme, como na versão clara (nada de coral). A cor da barra do navegador (`theme-color`) acompanha o tema escolhido: `#f5f2e9` no claro e `#121214` no escuro (`artemis.js`). Hovers usam sombra neutra no escuro e sombra ameixa no claro. O texto passa de 4,5:1 (WCAG AA) em todas as combinações.
 
 Os tokens ficam na seção 1 de `docs/assets/stylesheets/artemis.css`. Os emblemas e wordmarks em `docs/assets/images/brand/` foram gerados a partir da imagem da logo (fundo transparente, versões clara e escura).

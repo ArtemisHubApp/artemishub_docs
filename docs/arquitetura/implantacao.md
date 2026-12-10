@@ -87,7 +87,7 @@ Sem o passo 1, a migração 0009 falha e o backend não sobe. Se a hospedagem mu
 | `dag_salarial` | quando a `dag_rais` publica | modelo salarial (por exemplo, decomposição de Oaxaca-Blinder por recorte) | tabelas agregadas |
 | `dag_oportunidades` | diariamente às 06:00 em `America/Sao_Paulo` ou sob demanda, após ativação | catálogo de Vagas e Academia | PostgreSQL do backend |
 
-Cada DAG só chama funções dos pacotes dos repositórios, que continuam testáveis sem Airflow. O RAG segue sua regra de [publicação atômica](../rag/pipeline.md). O catálogo de oportunidades publica por fonte para manter as demais atualizadas mesmo em caso de falha parcial. A harness do backend usa fixtures, Postgres de teste e a mesma execução efêmera do Airflow.
+Cada DAG só chama funções dos pacotes dos repositórios, que continuam testáveis sem Airflow. O RAG segue sua regra de [publicação atômica](../rag/pipeline.md). O catálogo de oportunidades publica por fonte para manter as demais atualizadas mesmo em caso de falha parcial, une observações apenas por identidade verificável (URL canônica ou ID do quadro ATS, preferindo o link oficial) e aplica expiração configurada em feeds limitados sem contar ausências parciais. A harness do backend usa fixtures, Postgres de teste e a mesma execução efêmera do Airflow.
 
 ## Rastreamento
 

@@ -14,7 +14,8 @@ A interface fala só com a API do [backend](backend.md). Nunca chama os agentes 
 
 | Tela | O que faz | Estado |
 |---|---|---|
-| Entrar e Criar conta | e-mail, senha, como a usuária quer ser chamada e aceite do Aviso de Privacidade | pronta |
+| Entrar | e-mail e senha, com os quatro destaques da Artemis ao lado (computador) ou antes (celular); veja [Entrar](#entrar) | pronta |
+| Criar conta | e-mail, senha, como a usuária quer ser chamada e aceite do Aviso de Privacidade | pronta |
 | Aviso de Privacidade | pública, com o texto que vem da API | pronta |
 | Boas-vindas (`/boas-vindas`) | onboarding em passos curtos para conhecer a usuária, com tela extra opcional de dados de impacto | em construção |
 | Início (aba Meus Alvos) | o alvo do perfil, o roadmap de três etapas com o estado guardado no backend, e os blocos de mercado, da Rede e do perfil | pronta |
@@ -24,6 +25,15 @@ A interface fala só com a API do [backend](backend.md). Nunca chama os agentes 
 | Apagar a conta | em Minha conta | em construção |
 | Rede Artemis (`/rede`) | feed com filtros por tema e salvas, busca no texto, nova publicação com imagem opcional, curtidas, comentários e exclusão | pronta |
 | Academia | aba visível, marcada como "em breve" | futura |
+
+## Entrar
+
+A tela de entrar mostra o que a Artemis faz em quatro destaques: Salários & Mercado, Oráculo de Carreira, Rede Artemis e Seus dados ([artemishub_frontend#68](https://github.com/ArtemisHubApp/artemishub_frontend/issues/68)). Cada destaque tem uma mini tela de exemplo, decorativa (o leitor de tela não a lê), com a etiqueta "Exemplo".
+
+- **Computador** (a partir de 1024 px): duas colunas. À esquerda, o formulário ("Mire mais alto na sua carreira", e-mail, senha, "Primeira vez por aqui? Criar conta" e o Aviso de Privacidade); à direita, um painel com um carrossel de um destaque por vez, com setas, pontos e contador.
+- **Celular**: abre nas boas-vindas, com o título, um carrossel para deslizar e os botões "Criar conta" e "Já tenho conta"; este abre o formulário, que tem "Voltar". Se houver aviso da sessão, erro ou envio em andamento, a tela abre (e fica) direto no formulário; quem já começou a digitar também fica nele se a tela estreitar. A escolha da vista fica só na memória da tela.
+
+Os carrosséis nunca trocam sozinhos e não animam com movimento reduzido. O comportamento da sessão (avisos, erro, envio único, "Verificar de novo") não mudou.
 
 ## Camadas
 

@@ -198,7 +198,7 @@ body:has(.art-home) .md-main__inner { margin-top: 0; }
 }
 [data-md-color-scheme="slate"] .art-hero {
   background:
-    radial-gradient(760px 520px at 88% 30%, rgba(255, 255, 255, .04), transparent 65%),
+    radial-gradient(760px 520px at 88% 30%, rgba(122, 16, 86, .5), transparent 65%),
     var(--md-default-bg-color);
 }
 .art-hero__inner { max-width: 61rem; margin: 0 auto; display: grid; grid-template-columns: 1.1fr .9fr; gap: 3rem; align-items: center; }

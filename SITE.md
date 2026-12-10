@@ -34,7 +34,7 @@ Acesse <http://127.0.0.1:8000/artemishub_docs/>.
 
 Paleta extraída da logo oficial: creme `#f5f2e9`, ameixa `#53063a`, carmim `#a60c0b` e rosa `#e9cfd9`.
 
-O tema escuro (`slate`) segue o modo noturno do app: fundos e superfícies só em preto e cinza neutros, rosa da marca só nos acentos, vermelho só em botões, sem coral.
+O tema escuro (`slate`) segue o modo noturno do app: fundos e superfícies só em preto e cinza neutros (a exceção é o brilho ameixa atrás do emblema, no hero da home), rosa da marca só nos acentos, vermelho só em botões, sem coral.
 
 | Token | Cor | Uso no tema escuro |
 |---|---|---|

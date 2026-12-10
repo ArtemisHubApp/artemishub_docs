@@ -161,6 +161,7 @@ nav:
           - ADR-015 Leitura de intenção por LLM: adr/015-leitura-de-intencao-por-llm.md
           - ADR-016 Perfil e dados de impacto: adr/016-perfil-e-dados-de-impacto.md
           - ADR-017 Playwright e Lighthouse na CI: adr/017-playwright-e-lighthouse-na-ci.md
+          - ADR-018 Modelo de faixa salarial: adr/018-modelo-salarial.md
   - Avaliação:
       - avaliacao/index.md
       - Comparação LLM, CoT e RAG: avaliacao/comparacao-llm-cot-rag.md

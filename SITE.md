@@ -32,4 +32,23 @@ Acesse <http://127.0.0.1:8000/artemishub_docs/>.
 
 ## Identidade visual
 
-Paleta extraída da logo oficial: creme `#f5f2e9`, ameixa `#53063a`, carmim `#a60c0b` (e coral `#ff6b5e` no tema escuro). Os tokens ficam na seção 1 de `docs/assets/stylesheets/artemis.css`. Os emblemas e wordmarks em `docs/assets/images/brand/` foram gerados a partir da imagem da logo (fundo transparente, versões clara e escura).
+Paleta extraída da logo oficial: creme `#f5f2e9`, ameixa `#53063a`, carmim `#a60c0b` e rosa `#e9cfd9`.
+
+O tema escuro (`slate`) segue o modo noturno do app: fundos e superfícies só em preto e cinza neutros, rosa da marca só nos acentos, vermelho só em botões, sem coral.
+
+| Token | Cor | Uso no tema escuro |
+|---|---|---|
+| `--art-dark-bg` | `#121214` | fundo da página |
+| `--art-dark-bar` | `#18181b` | cabeçalho, abas, rodapé |
+| `--art-dark-surface` | `#1e1e22` | cartões, tabelas, números |
+| `--art-dark-surface-2` | `#2a2a30` | código, busca, superfície elevada |
+| `--art-dark-text` | `#f4f2f3` | texto principal e títulos |
+| `--art-dark-text-2` | `#b4b0b6` | texto secundário |
+| `--art-dark-line` | `#2e2e34` | linhas divisórias |
+| `--art-dark-border` | `#8c8892` | borda de componentes interativos |
+| `--art-dark-link` | `#f2c2d2` | links, aba ativa, eyebrow, kicker, timeline |
+| `--art-dark-bubble` | `#3b1530` | balão da Artemis e fundo dos ícones dos cards (ícone em `#e9cfd9`) |
+
+Botão principal no escuro: fundo carmim `#a60c0b` e texto creme `#f5f2e9`. Hovers usam sombra neutra no escuro e sombra ameixa no claro. O texto passa de 4,5:1 (WCAG AA) em todas as combinações.
+
+Os tokens ficam na seção 1 de `docs/assets/stylesheets/artemis.css`. Os emblemas e wordmarks em `docs/assets/images/brand/` foram gerados a partir da imagem da logo (fundo transparente, versões clara e escura).

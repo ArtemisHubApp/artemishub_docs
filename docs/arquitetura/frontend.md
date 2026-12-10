@@ -55,6 +55,18 @@ O lint reprova import na direção errada. Só o ponto de entrada (`main.tsx`) l
 
 Cores iguais às deste site, fontes DM Sans e DM Serif Display servidas pela própria aplicação, componentes com seus estados e um catálogo disponível só no desenvolvimento. A navegação fica embaixo até 1023 px de largura e vira menu lateral a partir de 1024 px. Ser responsivo é requisito, de 320 a 1440 px; com a fonte ampliada ainda há ajustes a fazer ([artemishub_frontend#13](https://github.com/ArtemisHubApp/artemishub_frontend/issues/13)).
 
+## Modo noturno
+
+O app tem tema claro e escuro em todas as telas ([artemishub_frontend#80](https://github.com/ArtemisHubApp/artemishub_frontend/issues/80)).
+
+- **Escolha:** em Minha conta › Aparência (Automático, Claro ou Escuro) ou pelo atalho de lua e sol no topo das telas, de Entrar e de Criar conta. Automático segue o tema do sistema e muda sem recarregar.
+- **Onde fica guardada:** no `localStorage` do aparelho, sem rota no backend. Uma troca feita em outra aba vale nas outras. Se o navegador bloquear o armazenamento, o app continua em Automático.
+- **Sem piscar:** o `public/tema.js`, carregado antes da página, põe `data-tema` no `<html>`, a cor da barra do navegador e o favicon antes da primeira pintura. Depois, quem aplica é o `TemaProvider` (`aplicacao/tema/`, com a `PortaDoTema`), pelo adaptador `adaptadores/temaNoNavegador.ts`.
+- **Cores:** cada token tem um valor por tema, em `ui/estilo.css`. No escuro, o fundo é neutro (`#121214`), os títulos em serifa ficam quase brancos e o rosa e o vinho ficam só nos acentos. Na Academia, cada tipo de oportunidade tem sua cor nos dois temas, e o nome do tipo continua escrito ([artemishub_frontend#81](https://github.com/ArtemisHubApp/artemishub_frontend/issues/81)). Os valores e as regras de uso estão no `docs/design-system.md` do frontend.
+- **Pendências:** o ícone do app instalado continua claro até existir o logo escuro.
+
+Desenho completo no [repositório do frontend](https://github.com/ArtemisHubApp/artemishub_frontend/blob/staging/docs/superpowers/specs/2026-12-10-modo-noturno-design.md).
+
 ## Currículo no chat
 
 Enviar o currículo é opcional ([artemishub_frontend#17](https://github.com/ArtemisHubApp/artemishub_frontend/issues/17)). A usuária anexa um PDF ou uma foto no Oráculo, confere e corrige o texto lido, escolhe o que retirar e guarda. O currículo guardado vem ligado nas conversas novas; ela pode desligar em cada conversa, e ver, trocar ou apagar em Minha conta. O arquivo não é guardado. E-mail, telefone, CPF e CEP são retirados quando reconhecidos.
@@ -116,7 +128,7 @@ A interface é um PWA ([artemishub_frontend#8](https://github.com/ArtemisHubApp/
 
 ## Acessibilidade e compatibilidade
 
-A CI do frontend abre cada tela em Chromium e em WebKit (motor do Safari), em celular e desktop, com a API simulada, e reprova o PR por violação grave do axe (inclusive contraste), nota de acessibilidade do Lighthouse abaixo de 90, ou falha de teclado e reflow ([ADR-017](../adr/017-playwright-e-lighthouse-na-ci.md)). Navegadores, dispositivos e o que ainda é teste manual estão na [matriz de compatibilidade](../produto/compatibilidade.md).
+A CI do frontend abre cada tela em Chromium e em WebKit (motor do Safari), em celular e desktop, nos temas claro e escuro, com a API simulada, e reprova o PR por violação grave do axe (inclusive contraste), nota de acessibilidade do Lighthouse abaixo de 90 (só no tema claro), ou falha de teclado e reflow ([ADR-017](../adr/017-playwright-e-lighthouse-na-ci.md)). Navegadores, dispositivos e o que ainda é teste manual estão na [matriz de compatibilidade](../produto/compatibilidade.md).
 
 ## Sessão e privacidade
 

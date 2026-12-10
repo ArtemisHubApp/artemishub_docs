@@ -4,7 +4,7 @@ origem: "Spec do modelo de faixa salarial (artemishub_agents, docs/superpowers/s
 
 # ADR-018: modelo de faixa salarial
 
-- **Status:** proposto (aguardando aprovação do time)
+- **Status:** aceito (10/12/2026)
 - **Data:** 03/12/2026 (revisado no mesmo dia: HistGradientBoosting no lugar do LightGBM; renumerado de 015 para 017 em 04/12 e para 018 em 10/12, porque o 015, o 016 e o 017 entraram antes)
 - **Issues:** [artemishub_agents#4](https://github.com/ArtemisHubApp/artemishub_agents/issues/4) (partes [#51](https://github.com/ArtemisHubApp/artemishub_agents/issues/51), [#52](https://github.com/ArtemisHubApp/artemishub_agents/issues/52) e [#53](https://github.com/ArtemisHubApp/artemishub_agents/issues/53)), relacionadas a [#5](https://github.com/ArtemisHubApp/artemishub_agents/issues/5) e [#54](https://github.com/ArtemisHubApp/artemishub_agents/issues/54)
 
@@ -14,7 +14,7 @@ A Artemis precisa dar à usuária uma faixa salarial de referência para o perfi
 
 ## Decisão
 
-1. **Abordagem de Oaxaca-Blinder:** sexo e raça **entram no treino**, para separar o efeito deles do efeito do perfil, e **ficam fixos na previsão**. Por isso a função `estimar_faixa` nunca recebe sexo, raça ou idade da usuária. Ela devolve duas faixas: a **de mercado** (mulheres com o perfil, hoje) e a **de referência** (o grupo de referência com o mesmo perfil). O grupo de referência é configurável; o padrão é **homem branco**, a referência da EDA (a confirmar pelo time).
+1. **Abordagem de Oaxaca-Blinder:** sexo e raça **entram no treino**, para separar o efeito deles do efeito do perfil, e **ficam fixos na previsão**. Por isso a função `estimar_faixa` nunca recebe sexo, raça ou idade da usuária. Ela devolve duas faixas: a **de mercado** (mulheres com o perfil, hoje) e a **de referência** (o grupo de referência com o mesmo perfil). O grupo de referência é configurável; o padrão é **homem branco**, a referência da EDA, confirmada pelo time em 10/12/2026.
 2. **Modelo:** regressão quantílica com o **HistGradientBoosting do scikit-learn** (perda quantílica, um modelo para cada quantil: 0,10; 0,25; 0,50; 0,75 e 0,90), sobre o log do salário por hora, com **calibração conformal (CQR)** separada por sexo × raça, para a cobertura ficar parecida entre os grupos. É a implementação do scikit-learn inspirada no LightGBM, e roda sem dependências do sistema. Como aceita no máximo 255 categorias por variável, as 254 CBOs mais frequentes no treino ficam e as demais (17 das 271, as mais raras) viram `outras`.
 3. **Experiência potencial** (idade − anos de estudo − 6) no treino, no lugar da idade crua. Na previsão, vem da experiência que a usuária informa.
 4. **Go/no-go:** o modelo só segue para a `estimar_faixa` se o MAE for pelo menos **15% menor** que o do baseline (mediana da CBO × UF) e a cobertura do intervalo de 80% no teste for de pelo menos **79,5%**. A folga de 0,5 p.p. existe porque o conformal garante 80% em média, e só o sorteio do teste faz a cobertura variar em torno disso; sem a folga, um modelo correto levaria no-go por acaso em cerca de metade das vezes.

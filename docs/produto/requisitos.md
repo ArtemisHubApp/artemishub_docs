@@ -29,6 +29,7 @@ A elicitação de requisitos foi realizada a partir da análise das respostas de
 | RF-17 | Atualização das orientações | O sistema deve permitir que a usuária solicite a atualização das recomendações e do plano de desenvolvimento após modificar suas competências, objetivos ou experiências profissionais. |
 | RF-18 | Rede Artemis | O sistema deve permitir que a usuária publique um texto com tema (Carreira, Trocas ou Mentoria) e uma imagem opcional; curta, comente e salve publicações; filtre o feed por tema ou pelas salvas e busque no texto; e exclua as publicações e os comentários que são dela. Outras usuárias veem só o apelido e a área. |
 | RF-19 | Moderação da Rede (em breve) | O sistema deverá permitir denunciar publicações e comentários, bloquear outra usuária e moderar o conteúdo denunciado. Fora do MVP da Rede. |
+| RF-20 | Vagas com a faixa do cargo | O sistema deve listar vagas de STEM coletadas de fontes aprovadas pela equipe, com a fonte e a data em que foram vistas; permitir buscar e filtrar por estado, modelo de trabalho, nível e vagas afirmativas para mulheres; ordenar pelo prazo de inscrição ou pelas mais recentes; mostrar em cada vaga a faixa salarial da RAIS do cargo; e levar a candidatura ao site de quem anunciou. A usuária pode salvar vagas (RF-13). |
 
 ## Requisitos Não Funcionais
 
